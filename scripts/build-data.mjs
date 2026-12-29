@@ -1,0 +1,53 @@
+// Turns data/*.psv into src/data/cars.json. Run: npm run data
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+
+const root = new URL("..", import.meta.url);
+const rows = (file) =>
+  existsSync(new URL(file, root))
+    ? readFileSync(new URL(file, root), "utf8").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split("|"))
+    : [];
+
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const CLASSES = ["small", "sedan", "sport", "csuv", "msuv", "suv3", "van", "truck"];
+const POWER = "ghpef";
+const SOURCES = ["c", "b", "m", "k", "v", "e"];
+
+const economy = new Map(rows("data/economy.psv").map((r) => [r[0], r]));
+const safety = new Map(rows("data/safety.psv").map((r) => [r[0], r]));
+// Best sellers, Jan to Sep 2026, by the name each maker reports. Used to decide what counts as "overlooked".
+const popular = new Set(rows("data/best-sellers.psv").map((r) => r[0]));
+
+const bad = [];
+const cars = rows("data/cars.psv").map((r) => {
+  const [make, model, year, cls, power, price, delivery, src, seats, drive, scores, line] = r;
+  const id = slug(`${make} ${model}`);
+  const powers = power.split(",");
+  if (r.length !== 12) bad.push(`${id}: ${r.length} columns`);
+  if (!CLASSES.includes(cls)) bad.push(`${id}: class ${cls}`);
+  if (!powers.every((p) => POWER.includes(p) && p.length === 1)) bad.push(`${id}: power ${power}`);
+  if (!(+price > 15000 && +price < 400000)) bad.push(`${id}: price ${price}`);
+  if (!SOURCES.includes(src)) bad.push(`${id}: source ${src}`);
+  if (!(+seats >= 2 && +seats <= 9)) bad.push(`${id}: seats ${seats}`);
+  if (!["a", "o", "n"].includes(drive)) bad.push(`${id}: drive ${drive}`);
+  if (!/^[0-5]{4}$/.test(scores)) bad.push(`${id}: scores ${scores}`);
+  const [sport, lux, rugged, quirk] = [...scores].map(Number);
+  const eco = economy.get(id);
+  const safe = safety.get(id);
+  return {
+    id, make, model, year: year ? +year : null, cls, powers, price: +price,
+    delivery: delivery === "inc" ? "inc" : delivery ? +delivery : null,
+    src, seats: +seats, drive, sport, lux, rugged, quirk, line,
+    mpg: eco?.[1] ? +eco[1] : null, range: eco?.[2] ? +eco[2] : null, ecoYear: eco?.[3] ? +eco[3] : null,
+    stars: safe?.[1] ? +safe[1] : null, starsYear: safe?.[2] ? +safe[2] : null,
+    popular: popular.has(id),
+  };
+});
+const ids = new Set(cars.map((c) => c.id));
+if (ids.size !== cars.length) bad.push("duplicate ids");
+for (const [name, set] of [["economy", economy.keys()], ["safety", safety.keys()], ["best-sellers", popular]])
+  for (const id of set) if (!ids.has(id)) bad.push(`${name}: no such car ${id}`);
+if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
+
+mkdirSync(new URL("src/data/", root), { recursive: true });
+writeFileSync(new URL("src/data/cars.json", root), "[\n" + cars.map((c) => JSON.stringify(c)).join(",\n") + "\n]\n");
+console.log(`${cars.length} cars, ${cars.filter((c) => c.mpg || c.range).length} with economy, ${cars.filter((c) => c.stars).length} with safety stars, ${popular.size} best sellers`);
