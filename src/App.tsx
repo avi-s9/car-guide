@@ -75,7 +75,7 @@ export default function App() {
       {view.at === "quiz" && <Quiz onDone={done} onQuit={() => { location.hash = "home"; }} />}
       {view.at === "result" && <Results key={location.hash} {...view} onRestart={start} />}
       <footer>
-        <p><strong>Where this comes from.</strong> Starting prices come from makers' price lists, mostly as collected by <a href="https://www.carwhere.com/research/studies/cheapest-new-cars" target="_blank" rel="noreferrer">CarWhere Research</a> (CC BY 4.0, prices to November 2026), and each car names its own source. Prices change, so check before you go.</p>
+        <p><strong>Where this comes from.</strong> Starting prices come from makers' price lists, mostly as collected by <a href="https://www.carwhere.com/research/studies/cheapest-new-cars" target="_blank" rel="noreferrer">CarWhere Research</a> (CC BY 4.0, prices to November 2026), and each car names its own source. Crash ratings are from NHTSA. Prices change, so check before you go.</p>
         <p><strong>What is just us.</strong> The jokes, and how sporty, plush, rugged or unusual we think each car is. Nobody pays to be on the lot or to be lit up. Exotics, cargo vans, brands leaving the US and models with no published price are not here.</p>
       </footer>
     </>

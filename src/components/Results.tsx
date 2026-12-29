@@ -31,7 +31,7 @@ function Pick({ mark, kind, r, why, onOpen }: { mark: string; kind: string; r: R
       <div className="art"><CarShape cls={r.car.cls} paint={paintOf(r.car.powers[0])} lit={mark !== "X"} /></div>
       <h3>{kind}</h3>
       <h2>{nameOf(r.car)}</h2>
-      <p className="from">from {money(sticker(r.car))}</p>
+      <p className="from">from {money(sticker(r.car))} {r.car.delivery == null ? "plus delivery" : "with delivery"}</p>
       <p>{r.car.line}</p>
       <ul>{why.map((w) => <li key={w}>{w}</li>)}</ul>
       <button className="link" onClick={() => onOpen(r.car)}>Details and sources</button>
@@ -61,6 +61,7 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
   const show = useCallback((c: Car) => setOpen(c), []);
   const mineCar = mine ? byId.get(mine)! : null;
   const compare = mineCar ?? now.best!.car;
+  const diffs = now.blindSpots.map((b) => versus(b.car, compare));
 
   const lot = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -99,7 +100,7 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
         <Relaxed r={first} />
         <div className="pickgrid">
           <Pick mark="A" kind={visiting ? "Their car" : "Your car"} r={best} why={whyYes(best.car, first.profile)} onOpen={show} />
-          {wild && <Pick mark="B" kind="The wildcard" r={wild} why={[...whyYes(wild.car, first.profile).slice(0, 2), ...versus(wild.car, best.car).slice(0, 1)]} onOpen={show} />}
+          {wild && <Pick mark="B" kind="The wildcard" r={wild} why={[...whyYes(wild.car, first.profile).slice(0, 2), ...versus(wild.car, best.car).slice(0, 1).map((d) => d.text)]} onOpen={show} />}
           <Pick mark="X" kind="Should never own" r={first.never} why={[neverWhy(first.never.car, first.profile)]} onOpen={show} />
         </div>
       </section>
@@ -128,8 +129,8 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
               <b className="num">{i + 1}</b>
               <h3>{nameOf(b.car)}</h3>
               <p>{b.car.line}</p>
-              <p><strong>For:</strong> {[...whyYes(b.car, now.profile).slice(0, 1), ...versus(b.car, compare).slice(0, 2)].join(". ")}.</p>
-              <p><strong>Against:</strong> {whyNo(b.car, now.profile).join(". ")}.</p>
+              <p><strong>For:</strong> {[...whyYes(b.car, now.profile).slice(0, 2), ...diffs[i].filter((d) => d.good !== false).slice(0, 2).map((d) => d.text)].join(". ")}.</p>
+              <p><strong>Against:</strong> {[...diffs[i].filter((d) => d.good === false).slice(0, 2).map((d) => d.text), ...whyNo(b.car, now.profile).slice(0, 1)].join(". ")}.</p>
               <button className="link" onClick={() => show(b.car)}>Details and sources</button>
             </li>))}</ol>
         </div>}

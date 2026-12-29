@@ -11,7 +11,7 @@ Nissan|Kicks|2027|csuv|g|22790|1545|c|5|o|1112|Dressed like a sneaker, priced li
 Nissan|Sentra|2027|small|g|22990|1275|c|5|n|1100|The car equivalent of answering the email.
 Toyota|Corolla|2027|small|g,h|23325|1295|c|5|o|1100|Will outlive your interest in it.
 Chevrolet|Trailblazer|2026|csuv|g|23600|1795|c|5|o|1121|Small, upright and pleased to be here.
-Mitsubishi|Outlander Sport|2027|csuv|g|23995|1795|c|5|a|1021|Been around a while and has stopped trying to impress you.
+Mitsubishi|Outlander Sport|2027|csuv|g|23995|1795|c|5|o|1021|Been around a while and has stopped trying to impress you.
 Volkswagen|Jetta|2027|small|g|23995||c|5|n|2200|A grown-up at the kids' table.
 Subaru|Impreza|2027|small|g|24595|1295|c|5|a|2121|A hatchback that owns proper boots.
 Buick|Envista|2026|csuv|g|24700|1795|c|5|n|1202|A swoopy Buick that costs less than you will guess.
@@ -45,7 +45,7 @@ Mazda|CX-50|2026|csuv|g,h|29900|1595|c|5|a|3331|The CX-5 after a week in Moab.
 Jeep|Compass|2027|csuv|g|29990||c|5|a|1131|A Jeep for people with a parking garage.
 Mazda|CX-5|2027|csuv|g|29990|1595|c|5|a|3310|Drives better than the school run requires.
 Nissan|LEAF|2026|csuv|e|29990|1575|c|5|n|1102|The original budget EV, grown into its looks.
-Mitsubishi|Outlander|2026|suv3|g|29995|1745|c|7|a|1121|Technically has a third row. Technically.
+Mitsubishi|Outlander|2026|suv3|g|29995|1745|c|7|o|1121|Technically has a third row. Technically.
 Subaru|Forester|2027|csuv|g,h|29995|1525|c|5|a|0141|Windows like a greenhouse, soul of a park ranger.
 Hyundai|Santa Cruz|2027|truck|g|30300|1650|c|5|o|2133|Half SUV, half truck, wholly unbothered by labels.
 Mazda|MX-5 Miata|2026|sport|g|30730|1315|c|2|n|5104|Holds two people, one bag and a grudge against straight roads.
@@ -88,7 +88,7 @@ Volkswagen|Atlas Cross Sport|2026|msuv|g|38300||c|5|o|1211|An Atlas that left th
 Subaru|Solterra|2027|csuv|e|38495|1525|c|5|a|1132|Quiet enough to hear the birds judge you.
 Chevrolet|Silverado 1500|2027|truck|g|38600|2795|c|6|o|1151|A building permit may be required.
 Ford|Explorer|2027|suv3|g|39075||c|7|o|2221|Mostly explores car parks.
-Kia|Telluride|2027|suv3|g,h|39190|1545|c|8|o|1331|Made the neighbors ask questions.
+Kia|Telluride|2027|suv3|g,h|39190||c|8|o|1331|Made the neighbors ask questions.
 GMC|Sierra 1500|2027|truck|g|39300|2795|c|6|o|1251|A Silverado that irons its shirts.
 Mazda|CX-90|2027|suv3|g,p|39700|1645|c|8|a|3311|A big family SUV that thinks it is a sports sedan, and nearly is.
 Jeep|Grand Cherokee|2027|msuv|g|39730||c|5|o|2331|Equally at ease in mud and at valet.
@@ -105,7 +105,7 @@ Buick|Envision|2026|csuv|g|41300|1995|c|5|a|1301|Comfortable, quiet and never br
 Toyota|Sienna|2026|van|h|41320|1595|c|8|o|0211|The minivan that barely visits gas stations.
 Chrysler|Voyager|2026|van|g|41395|1995|c|7|n|0100|A minivan with nothing to hide and nowhere to hide it.
 Chrysler|Pacifica|2027|van|g|41495|1995|c|8|o|0211|The seats vanish into the floor. Actual magic.
-Volkswagen|Atlas|2027|suv3|g|41610|1525|c|7|o|1211|Adults fit in the third row. Real ones.
+Volkswagen|Atlas|2027|suv3|g|41610||c|7|o|1211|Adults fit in the third row. Real ones.
 Toyota|Crown|2027|sedan|h|41640|1295|c|5|a|2303|A sedan on tiptoe.
 Chevrolet|Traverse|2027|suv3|g|41700|1995|c|8|o|1221|Moves a whole team and their orange slices.
 Honda|Pilot|2026|suv3|g|42395|1495|c|8|o|1221|Built by people who have met children.
@@ -115,10 +115,10 @@ Toyota|Tundra|2027|truck|g,h|42890|2195|c|6|o|1251|Big Toyota for big Toyota fee
 Honda|Odyssey|2027|van|g|43195|1595|c|8|n|1211|Has quietly raised a generation.
 Mitsubishi|Outlander PHEV|2026|suv3|p|43245|1745|c|7|a|1222|Electric on weekdays, gas on vacation.
 Toyota|4Runner|2027|msuv|g,h|43490||c|7|o|1153|Unstoppable, unhurried, unlikely to depreciate.
-Dodge|Durango|2027|suv3|g|43675||c|7|a|4233|Three rows and a V8, for families who wave with exhaust.
+Dodge|Durango|2027|suv3|g|43675||c|7|o|4233|Three rows and a V8, for families who wave with exhaust.
 Genesis|G70|2027|sedan|g|43800|1445|c|5|o|4403|A sports sedan with a badge that starts conversations.
 Jeep|Gladiator|2027|truck|g|43895||c|5|a|1055|A Wrangler with a bed. Nobody needed it. Everybody waves.
-Nissan|Murano|2027|msuv|g|43990|1575|c|5|a|1312|A lounge that moves.
+Nissan|Murano|2027|msuv|g|43990|1575|c|5|o|1312|A lounge that moves.
 Lexus|NX|2026|csuv|h,p|44175|1395|c|5|o|1411|Politely excellent.
 Audi|Q3|2027|csuv|g|44400|1395|c|5|a|2411|Small, sharp and slightly judgmental.
 GMC|Acadia|2027|suv3|g|44400|1995|c|8|o|1321|Large, handsome and good with kids.
@@ -127,7 +127,7 @@ Cadillac|XT5|2026|msuv|g|44800|1795|c|5|o|1411|A soft landing.
 Toyota|Crown Signia|2027|msuv|h|44890||c|5|a|2412|A station wagon in witness protection.
 Alfa Romeo|Giulia|2026|sedan|g|44995|3250|c|5|o|5404|Steers like gossip travels.
 Volkswagen|ID.4|2026|csuv|e|45095||c|5|o|1211|Soft-edged, soft-spoken, soft-riding.
-Acura|RDX|2026|csuv|g|45100||c|5|a|3411|The sensible one in the fast lane.
+Acura|RDX|2026|csuv|g|45100||c|5|o|3411|The sensible one in the fast lane.
 Honda|Passport|2027|msuv|g|45195|1595|c|5|a|1142|A Honda that finally went outside.
 Chevrolet|Blazer EV|2027|msuv|e|45600|1795|c|5|o|3312|Big wheels, big screen, no tailpipe.
 Lexus|RZ|2027|csuv|e|46100|1395|c|5|o|2412|Silence, but make it a car.
@@ -147,7 +147,7 @@ Volkswagen|Golf R|2026|small|g|49455||c|5|a|5304|A supercar's group chat in a ha
 Land Rover|Discovery Sport|2026|csuv|g|49900|1275|c|7|a|1432|Tweed, but waterproof.
 Land Rover|Range Rover Evoque|2026|csuv|g|49900|1475|c|5|a|2523|All eyebrows, tiny windows.
 Alfa Romeo|Stelvio|2026|csuv|g|49995|3250|c|5|a|5424|An SUV that wants to be told it is pretty. It is.
-Cadillac|Optiq|2027|csuv|e|49995|1795|c|5|a|2413|A small electric Cadillac that hums in tune.
+Cadillac|Optiq|2027|csuv|e|49995|1795|c|5|o|2413|A small electric Cadillac that hums in tune.
 Dodge|Charger|2027|sport|g,e|49995||c|5|a|5215|Has never once used an indoor voice.
 Audi|A5|2027|sedan|g|50400|1395|c|5|a|3501|Quietly certain it is the best dressed here.
 Audi|Q4 e-tron|2026|csuv|e|50600|1395|c|5|o|2412|A tidy electric Audi with no interest in shouting.
@@ -188,7 +188,7 @@ Lexus|GX|2027|suv3|g|67535|1550|c|7|a|1454|A Lexus with mud under its nails.
 BMW|X1||csuv|g|43600||b|5|a|3411|The BMW you can park.
 BMW|X2||csuv|g|45100||b|5|a|3413|An X1 that slicked its hair back.
 BMW|X3||csuv|g|51300||b|5|a|4511|Handles the commute like a qualifying lap.
-BMW|X5|2027|msuv|g|69800|1450|c|5|a|4522|Owns the left lane, in its mind.
+BMW|X5|2027|msuv|g|69800||c|5|a|4522|Owns the left lane, in its mind.
 BMW|X6||msuv|g|78000||b|5|a|4524|An X5 with less trunk, for more money, on purpose.
 BMW|X7||suv3|g|88400||b|7|a|3521|A boardroom with booster seats.
 BMW|iX3|2027|csuv|e|61500||b|5|a|4513|BMW's electric fresh start.
@@ -203,7 +203,7 @@ BMW|M3||sedan|g|80100||b|5|o|5405|A family sedan that will get you a talking-to.
 BMW|M5||sedan|p|124500||b|5|a|5504|Plugs in, then flattens you.
 BMW|i3||sedan|e|61500||b|5|a|5413|The electric 3 Series. Yes, they reused the name.
 BMW|i5|2027|sedan|e|67100||b|5|o|4512|Corner office, now with the phone on silent.
-BMW|i7||sedan|e|106200||b|5|a|2505|A private jet that never leaves the ground.
+BMW|i7||sedan|e|106200||b|5|o|2505|A private jet that never leaves the ground.
 Mercedes-Benz|CLA|2026|sedan|e,h|43900||m|5|o|3503|Covered in little stars, and will not let you forget it.
 Mercedes-Benz|C-Class||sedan|g|49650||m|5|o|3502|A miniature S-Class for miniature budgets, relatively.
 Mercedes-Benz|E-Class||sedan|g,p|65200||m|5|o|2502|The car of someone who has a good dentist.
@@ -215,7 +215,7 @@ Mercedes-Benz|AMG GT||sport|g,p|108850||m|4|o|5505|A long hood followed, eventua
 Mercedes-Benz|GLB Electric||suv3|e|49900||m|7|o|1412|A small box with a surprising number of seats.
 Mercedes-Benz|GLC||csuv|g,p|52400||m|5|o|2511|Polished to the point of slippery.
 Mercedes-Benz|GLC Electric||csuv|e|63500||m|5|a|3513|A grille with nearly a thousand dots, none needed for cooling.
-Mercedes-Benz|GLE||msuv|g,p|68400||m|7|a|2521|Owns a second fridge.
+Mercedes-Benz|GLE||msuv|g,p|68400||m|7|o|2521|Owns a second fridge.
 Mercedes-Benz|GLS||suv3|g|93950||m|7|a|1521|An S-Class for the whole soccer team's front line.
 Mercedes-Benz|G-Class||msuv|g,e|156950||m|5|a|2555|A military box with ambient lighting.
 Mercedes-Benz|EQE SUV||msuv|e|64950||m|5|o|2512|Smooth as a river stone, shaped like one too.
@@ -248,18 +248,18 @@ Audi|RS 7|2026|sedan|g|132700|1395|c|5|a|5504|A hatchback, legally. Spiritually,
 Porsche|911|2027|sport|g,h|135500||c|4|o|5505|Same idea since 1964. Still a good one.
 Tesla|Model 3|2026|sedan|e|38630|inc|k|5|o|4303|One screen, few buttons, strong opinions.
 Tesla|Model Y|2027|csuv|e|41630|inc|k|5|o|3301|You will need a sticker to find yours at the mall.
-Tesla|Cybertruck|2026|truck|e|82235|inc|k|5|a|3355|Looks like it has not finished loading.
+Tesla|Cybertruck|2026|truck|e|82235|inc|k|5|o|3355|Looks like it has not finished loading.
 Rivian|R2|2027|csuv|e|55485|inc|e|5|a|4344|Friendly-faced, adventure-ready, smaller than you expect.
 Rivian|R1T|2026|truck|e|81885|inc|e|5|a|4454|A truck with a tunnel through the middle, for reasons.
 Rivian|R1S|2026|suv3|e|85885|inc|e|7|a|4453|Takes seven people somewhere with no signal.
 Lucid|Air|2027|sedan|e|72400|inc|k|5|o|4504|Goes so far on a charge that your bladder is the limit.
 Lucid|Gravity|2027|suv3|e|81750|inc|k|7|a|4504|A minivan's room at a sports car's pace. Never say minivan to it.
 Volvo|EX30|2026|csuv|e|40245|inc|k|5|o|3304|Tiny, quick and Swedish about it.
-Volvo|XC40|2026|csuv|g|39900||v|5|a|2412|A boxy little boot with a nice lining.
-Volvo|EX60|2027|csuv|e|58400||v|5|a|2513|Scandinavian calm at highway speed.
+Volvo|XC40|2026|csuv|g|39900||v|5|o|2412|A boxy little boot with a nice lining.
+Volvo|EX60|2027|csuv|e|58400||v|5|o|2513|Scandinavian calm at highway speed.
 Volvo|XC60|2027|csuv|g,p|49700||v|5|a|1512|Good sweater, good seats, good night.
 Volvo|XC90|2027|suv3|g,p|61050||v|7|a|1511|The family car of people with nice cutting boards.
-Volvo|EX90|2027|suv3|e|79995||v|7|a|1513|Watches the road so you can watch the kids. Watch the road too.
+Volvo|EX90|2027|suv3|e|79995||v|7|o|1513|Watches the road so you can watch the kids. Watch the road too.
 Maserati|Grecale|2027|csuv|g,e|79895|inc|k|5|a|4514|An SUV that sighs in Italian.
 Maserati|GranTurismo|2026|sport|g,e|160695|inc|k|4|a|5505|Opera, with four seats.
 FIAT|500e|2026|small|e|37695|inc|k|4|n|1205|An espresso cup that charges overnight.

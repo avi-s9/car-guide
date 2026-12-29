@@ -102,7 +102,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "budget",
     ask: "At what price do you close the tab?",
-    note: "New, starting price with delivery where we know it. Before tax.",
+    note: "New, starting price with delivery. Before tax.",
     options: [
       { text: "Over $30,000", need: { budget: 30000 }, add: { thrift: 2 } },
       { text: "Over $40,000", need: { budget: 40000 }, add: { thrift: 1 } },

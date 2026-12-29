@@ -38,6 +38,8 @@ npm run build    # type check, site, and one preview page per plate
 
 Most starting prices are from [CarWhere Research](https://www.carwhere.com/research/studies/cheapest-new-cars) (CC BY 4.0, prices to 13 November 2026). BMW, Mercedes-Benz, Volvo, Tesla, Rivian, Lucid, Maserati and FIAT come from the pages listed in `src/lib/cars.ts`.
 
+Crash ratings are NHTSA overall stars for the exact model year (`data/safety.psv`). `data/economy.psv` is where EPA mileage goes: `id|combined mpg|EV range|model year`.
+
 Left out on purpose: exotics, cargo vans, brands leaving the US, and models with no published US price.
 
 ## Measuring

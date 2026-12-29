@@ -1,11 +1,11 @@
 import { memo } from "react";
-import { CARS, CLASS_NAME, CLASS_ORDER, money, nameOf, sticker, type Car } from "../lib/cars";
+import { CARS, CLASS_NAME, CLASS_ORDER, money, nameOf, sticker, withDelivery, type Car } from "../lib/cars";
 import type { Ranked } from "../lib/match";
 import { CarShape, paintOf } from "./CarShape";
 
 const ROWS = CLASS_ORDER.map((cls) => ({
   cls,
-  cars: CARS.filter((c) => c.cls === cls).sort((a, b) => sticker(a) - sticker(b)),
+  cars: CARS.filter((c) => c.cls === cls).sort((a, b) => withDelivery(a) - withDelivery(b)),
 }));
 
 interface Props {

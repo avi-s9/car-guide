@@ -1,5 +1,5 @@
 import {
-  CARS, CLASS_ONE, POWER_NAME, electricOnly, has, money, nameOf, pumpable, sticker,
+  CARS, CLASS_ONE, POWER_NAME, electricOnly, has, money, nameOf, pumpable, withDelivery,
   type Car, type CarClass,
 } from "./cars.ts";
 import { QUESTIONS, type Answers } from "./quiz.ts";
@@ -53,7 +53,7 @@ const clamp = (n: number) => Math.max(0, Math.min(5, n));
 
 /** What a car is like, 0 to 5 per trait. Thrift is relative to the rest of the market, not to your budget. */
 export function traitsOf(c: Car): Weights {
-  const price = sticker(c);
+  const price = withDelivery(c);
   const cheap = clamp(5 - (price - 24000) / 8000);
   const efficient = has(c, "e") ? 5 : has(c, "p") ? 4 : has(c, "h") ? 4 : c.mpg ? clamp((c.mpg - 18) / 4) : 1.5;
   return {
@@ -70,7 +70,7 @@ const LOW: CarClass[] = ["small", "sedan", "sport"];
 /** Every reason this car is out, in plain words. Empty means it is in. */
 export function ruledOut(c: Car, n: Need): string[] {
   const out: string[] = [];
-  if (sticker(c) > n.budget) out.push(`Starts at ${money(sticker(c))}, over your ${money(n.budget)}`);
+  if (withDelivery(c) > n.budget) out.push(`Starts at ${c.delivery == null ? "about " : ""}${money(withDelivery(c))} with delivery, over your ${money(n.budget)}`);
   if (c.seats < n.seats) out.push(`Seats ${c.seats}, you need ${n.seats}`);
   if (!n.plug && electricOnly(c)) out.push("Electric only, and you have nowhere to plug in at home");
   if (n.fuel === "electric" && n.plug && !has(c, "e")) out.push("Still needs a gas station");
@@ -103,7 +103,7 @@ export function score(c: Car, p: Profile): number {
   if (c.cls === "sport" && p.weights.sport < 4) s -= 0.12;
   if (c.cls === "truck" && p.weights.haul < 2 && p.weights.rugged < 4) s -= 0.12;
   // Spending far below what you allowed is fine, but the nicest car you can afford usually isn't the cheapest.
-  if (Number.isFinite(p.need.budget)) s -= 0.05 * Math.max(0, 0.55 - sticker(c) / p.need.budget) * (p.weights.thrift < 4 ? 1 : 0);
+  if (Number.isFinite(p.need.budget)) s -= 0.05 * Math.max(0, 0.55 - withDelivery(c) / p.need.budget) * (p.weights.thrift < 4 ? 1 : 0);
   return Math.round(Math.max(0, Math.min(1, s)) * 1000) / 10;
 }
 
@@ -137,7 +137,7 @@ export function rank(asked: Profile, mineId?: string | null): Result {
     ["plug", (n) => (n.plug ? null : { ...n, plug: true })],
     // Money goes last, and only as far as the cheapest car that seats everyone.
     ["budget", (n) => {
-      const enough = CARS.filter((c) => !ruledOut(c, { ...n, budget: Infinity }).length).map(sticker);
+      const enough = CARS.filter((c) => !ruledOut(c, { ...n, budget: Infinity }).length).map(withDelivery);
       return enough.length ? { ...n, budget: Math.min(...enough) * 1.1 } : null;
     }],
   ];
@@ -218,18 +218,24 @@ export function whyNo(c: Car, p: Profile): string[] {
   return [cap(TRAIT_MISS[weakest])];
 }
 
-/** Plain differences against another car, only from facts we hold. */
-export function versus(c: Car, other: Car): string[] {
-  const out: string[] = [];
-  const d = sticker(c) - sticker(other);
-  if (Math.abs(d) >= 500) out.push(`${money(Math.abs(d))} ${d < 0 ? "less" : "more"} to start than the ${other.model}`);
-  else out.push(`About the same starting price as the ${other.model}`);
-  if (c.seats !== other.seats) out.push(`Seats ${c.seats} instead of ${other.seats}`);
-  if (c.mpg && other.mpg && Math.abs(c.mpg - other.mpg) >= 2) out.push(`${c.mpg} mpg against ${other.mpg}`);
-  if (c.drive === "a" && other.drive !== "a") out.push("All-wheel drive comes standard");
-  if (c.drive === "n" && other.drive !== "n") out.push("No all-wheel drive option");
-  const extra = c.powers.filter((x) => !other.powers.includes(x) && x !== "f");
-  if (extra.length) out.push(`You can get it as ${extra.map((x) => (x === "e" ? "an electric" : x === "g" ? "a plain gas car" : `a ${POWER_NAME[x]}`)).join(" or ")}, unlike the ${other.model}`);
+export interface Difference { text: string; good: boolean | null }
+
+/** Plain differences against another car, only from facts we hold, and which way each one cuts. */
+export function versus(c: Car, other: Car): Difference[] {
+  const out: Difference[] = [];
+  const add = (text: string, good: boolean | null) => out.push({ text, good });
+  const guess = c.delivery == null || other.delivery == null;
+  const d = withDelivery(c) - withDelivery(other);
+  const gap = guess ? Math.round(Math.abs(d) / 100) * 100 : Math.abs(d);
+  if (gap >= 500) add(`${guess ? "About " : ""}${money(gap)} ${d < 0 ? "less" : "more"} to start than the ${other.model}`, d < 0);
+  else add(`About the same starting price as the ${other.model}`, null);
+  if (c.seats !== other.seats) add(`Seats ${c.seats} instead of ${other.seats}`, c.seats > other.seats);
+  if (c.mpg && other.mpg && Math.abs(c.mpg - other.mpg) >= 2) add(`${c.mpg} mpg against ${other.mpg}`, c.mpg > other.mpg);
+  if (c.stars && other.stars && c.stars !== other.stars) add(`${c.stars} crash-test stars against ${other.stars}`, c.stars > other.stars);
+  if (c.drive === "a" && other.drive !== "a") add("All-wheel drive comes standard", true);
+  if (c.drive === "n" && other.drive !== "n") add("No all-wheel drive option", false);
+  const extra = c.powers.filter((x) => !other.powers.includes(x) && x !== "f" && x !== "g");
+  if (extra.length) add(`You can get it as ${extra.map((x) => (x === "e" ? "an electric" : `a ${POWER_NAME[x]}`)).join(" or ")}, unlike the ${other.model}`, null);
   return out;
 }
 

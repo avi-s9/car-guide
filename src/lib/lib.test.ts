@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CARS, byId, sticker } from "./cars.ts";
+import { CARS, byId, withDelivery } from "./cars.ts";
 import { QUESTIONS, decodeAnswers, encodeAnswers } from "./quiz.ts";
 import { neverWhy, profileFrom, rank, ruledOut, versus, whyNo, whyYes } from "./match.ts";
 import { PLATES, plateFor } from "./plates.ts";
@@ -21,7 +21,7 @@ test("budget and seats are respected unless we say otherwise", () => {
     for (const pick of [r.best, r.wildcard, ...r.blindSpots]) {
       if (!pick) continue;
       assert.ok(pick.car.seats >= p.need.seats);
-      if (!r.relaxed.includes("budget")) assert.ok(sticker(pick.car) <= p.need.budget);
+      if (!r.relaxed.includes("budget")) assert.ok(withDelivery(pick.car) <= p.need.budget);
       assert.equal(pick.out.length, 0);
     }
   }
@@ -72,7 +72,7 @@ test("typed details are understood", () => {
 
 test("comparisons state real differences", () => {
   const out = versus(byId.get("kia-carnival")!, byId.get("toyota-rav4")!);
-  assert.ok(out.some((l) => l.includes("Seats 8 instead of 5")));
+  assert.ok(out.some((l) => l.text === "Seats 8 instead of 5" && l.good));
   assert.ok(whyYes(byId.get("toyota-sienna")!, profileFrom(QUESTIONS.map(() => 0))).length);
   assert.ok(CARS.length > 240);
 });

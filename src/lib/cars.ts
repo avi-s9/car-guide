@@ -75,6 +75,9 @@ export const nameOf = (c: Car) => `${c.make} ${c.model}`;
 export const money = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 /** Lowest price including delivery where we know it. */
 export const sticker = (c: Car) => c.price + (typeof c.delivery === "number" ? c.delivery : 0);
+/** Middle of the delivery charges makers do publish. Stands in where one has not, so no car looks cheaper by leaving it out. */
+export const TYPICAL_DELIVERY = 1600;
+export const withDelivery = (c: Car) => (c.delivery == null ? c.price + TYPICAL_DELIVERY : sticker(c));
 export const has = (c: Car, p: Power) => c.powers.includes(p);
 export const electricOnly = (c: Car) => c.powers.every((p) => p === "e");
 /** Offered with no plug and no hydrogen, so a regular gas station is all it needs. */

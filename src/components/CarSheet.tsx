@@ -16,8 +16,8 @@ export function Facts({ car }: { car: Car }) {
       <div><dt>Seats</dt><dd>Up to {car.seats}</dd></div>
       <div><dt>Runs on</dt><dd>{car.powers.map((p) => POWER_NAME[p]).join(", ")}</dd></div>
       <div><dt>Drive</dt><dd>{DRIVE[car.drive]}</dd></div>
-      <div><dt>Economy</dt><dd>{economy ? <>{economy} <small>best version, EPA{car.ecoYear ? ` ${car.ecoYear}` : ""}</small></> : "Not checked yet"}</dd></div>
-      <div><dt>Crash rating</dt><dd>{car.stars ? <>{car.stars} of 5 stars <small>NHTSA overall{car.starsYear ? `, ${car.starsYear}` : ""}</small></> : "Not checked yet"}</dd></div>
+      <div><dt>Economy</dt><dd>{economy ? <>{economy} <small>best version, EPA{car.ecoYear ? ` ${car.ecoYear}` : ""}</small></> : "Not added yet"}</dd></div>
+      <div><dt>Crash rating</dt><dd>{car.stars ? <>{car.stars} of 5 stars <small>NHTSA overall, {car.starsYear} model</small></> : "No overall rating from NHTSA for this model year"}</dd></div>
       <p>Price: <a href={src.url} target="_blank" rel="noreferrer">{src.name}</a>, {src.seen}. Seats, drive and fuel types are our own reading, so confirm them with the dealer.</p>
     </dl>
   );
@@ -47,7 +47,7 @@ export function CarSheet({ car, result, ranked, mine, onClose }: { car: Car; res
           ? <div className="verdict no"><h3>Lights off, because</h3><ul>{ranked.out.map((x) => <li key={x}>{x}</li>)}</ul></div>
           : <div className="verdict"><h3>{Math.round(ranked.score)} out of 100 for you</h3>
               <ul>{yes.map((x) => <li key={x}>{x}</li>)}{whyNo(car, result.profile).map((x) => <li key={x} className="con">{x}</li>)}</ul></div>)}
-        {other && <div className="verdict"><h3>Next to the {nameOf(other)}</h3><ul>{versus(car, other).map((x) => <li key={x}>{x}</li>)}</ul></div>}
+        {other && <div className="verdict"><h3>Next to the {nameOf(other)}</h3><ul>{versus(car, other).map((x) => <li key={x.text} className={x.good === false ? "con" : undefined}>{x.text}</li>)}</ul></div>}
         <Facts car={car} />
         <a className="yellow" href={dealerUrl(car)} target="_blank" rel="noreferrer" onClick={() => track("dealer_click", { make: car.make })}>Find a {car.make} dealer near me</a>
       </div>
