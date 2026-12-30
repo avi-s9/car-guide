@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { CARS, CLASS_ONE, POWER_NAME, byId, dealerUrl, money, nameOf, withDelivery, type Car } from "../lib/cars";
+import { CARS, CLASS_ONE, ECO_SOURCES, POWER_NAME, byId, dealerUrl, money, nameOf, withDelivery, type Car } from "../lib/cars";
 import { MOST, compareHash } from "../lib/compare";
 import { COST_KEYS, COST_NAME, COST_SOURCES, USUAL, YEARS, costsOf, lossRate, type Assumptions, type CostKey } from "../lib/costs";
 import { lifeStart } from "../lib/life";
@@ -11,6 +11,7 @@ import { CarShape, paintOf } from "./CarShape";
 import { CarSheet } from "./CarSheet";
 
 const DRIVE = { a: "All-wheel drive standard", o: "All-wheel drive optional", n: "Two-wheel drive" };
+const OWN_FUEL = { exact: "official rating", awd: "all-wheel-drive rating", near: "closest rated version" };
 const HINT: Record<CostKey, string> = {
   value: "What you pay, less what it should list for in five years",
   fuel: "Gas or charging at the prices above",
@@ -167,7 +168,7 @@ export function Compare({ start }: { start: Car[] }) {
               <Row key={k} name={COST_NAME[k]} hint={HINT[k]} swatch={k} yours={k === "fuel" && picked.includes("fuel")} hot={hot === k} onHot={(on) => setHot(on ? k : null)}>
                 {cars.map((c, i) => (
                   <Cell key={c.id} best={win[i]} shade={shade[i]}
-                    note={k === "fuel" && v[i] != null ? (costs[i].ownFuel ? "EPA figure for this car" : "typical for its kind")
+                    note={k === "fuel" && v[i] != null ? (costs[i].ownFuel ? OWN_FUEL[c.ecoNote ?? "exact"] : "typical for its kind")
                       : (k === "insurance" || k === "upkeep") && costs[i].pricey ? "likely more at this price" : null}>
                     {v[i] == null ? "Not estimated" : money(v[i]!)}
                   </Cell>))}
@@ -220,7 +221,7 @@ export function Compare({ start }: { start: Car[] }) {
           <p>These are estimates for {YEARS} years, good for telling cars apart and not for planning to the dollar. They cover the cheapest version of each car.</p>
           <ul>
             <li><strong>Lost value</strong> uses averages for each kind of car from the <Src s={COST_SOURCES.resale} />, based on what five-year-old cars are listed for. Single models can do much better or worse, luxury cars usually do worse, and a trade-in pays less.</li>
-            <li><strong>Fuel</strong> {costs.every((c) => c.ownFuel) ? "uses each car's EPA rating" : <>uses the car's EPA rating where we have it, and otherwise what <Src s={COST_SOURCES.aaa} /> found for that kind of car</>}. Gas starts at the national average (<Src s={COST_SOURCES.gas} />) and so does electricity (<Src s={COST_SOURCES.power} />). Public fast charging costs more than charging at home.</li>
+            <li><strong>Fuel</strong> {costs.every((c) => c.ownFuel) ? "uses each car's official rating" : <>uses the car's official rating where we have it, and otherwise what <Src s={COST_SOURCES.aaa} /> found for that kind of car</>}. Ratings are <Src s={ECO_SOURCES.u} />, and <Src s={ECO_SOURCES.c} /> for gas cars and hybrids, because the EPA's own mileage site is down. Where only the all-wheel-drive version is rated, the two-wheel-drive one you see priced usually costs a little less to fuel. Gas starts at the national average (<Src s={COST_SOURCES.gas} />) and so does electricity (<Src s={COST_SOURCES.power} />). Public fast charging costs more than charging at home.</li>
             <li><strong>Insurance, upkeep, taxes and interest</strong> are averages from <Src s={COST_SOURCES.aaa} />. It has no group for sports cars or minivans, so those borrow from sedans and larger SUVs. Your age, record and state can change insurance a lot, so get a quote.</li>
           </ul>
         </div>}

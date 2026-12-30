@@ -141,13 +141,13 @@ test("every car gets a sane five-year cost that adds up", () => {
     assert.ok(costsOf(c, { ...USUAL, loan: false }).total < x.total);
   }
   // Within a tenth of AAA's own $12,863 a year for a typical car, at AAA's gas price.
-  const rav = { ...byId.get("toyota-rav4")!, powers: ["g" as const], price: 37776, delivery: 1600 };
+  const rav = { ...byId.get("toyota-rav4")!, powers: ["g" as const], price: 37776, delivery: 1600, pricedMpg: null };
   const year = costsOf(rav, { ...USUAL, gas: 4.152 }).total / 5;
   assert.ok(Math.abs(year - 12863) < 1290, String(year));
 });
 
 test("a car's own EPA figure replaces the average, for the version that is priced", () => {
-  const base = byId.get("toyota-corolla")!;
+  const base = { ...byId.get("toyota-corolla")!, pricedMpg: null, fuel: null };
   const at = (over: Partial<typeof base>) => costsOf({ ...base, ...over }, USUAL);
   assert.equal(at({ pricedMpg: 35 }).lines.fuel, Math.round((75000 / 35) * 3.32 / 100) * 100);
   assert.ok(at({ pricedMpg: 35 }).ownFuel);
@@ -158,6 +158,16 @@ test("a car's own EPA figure replaces the average, for the version that is price
 
 const zeroed = { sport: 0, lux: 0, rugged: 0, quirk: 0, thrift: 0, space: 0, compact: 0, green: 0, haul: 0 };
 const lineup = (...ids: string[]) => ids.map((id) => ({ car: byId.get(id)!, cost: costsOf(byId.get(id)!, USUAL) }));
+
+test("mileage names its source and suits what the car runs on", () => {
+  for (const c of CARS) {
+    if (c.mpg || c.range || c.pricedMpg || c.pricedKwh) assert.ok(c.ecoSrc && c.ecoYear, c.id);
+    if (c.mpg) assert.ok(c.mpg >= 10 && c.mpg <= 60 && c.powers.some((p) => "ghp".includes(p)), c.id);
+    if (c.range) assert.ok(c.range >= 9 && c.range <= 520 && c.powers.some((p) => "ep".includes(p)), c.id);
+    if (c.pricedMpg) assert.ok(c.pricedMpg <= c.mpg! && c.powers[0] !== "e", c.id);
+    if (c.pricedKwh) assert.ok("ep".includes(c.powers[0]), c.id);
+  }
+});
 
 test("the headline answers what someone cares about", () => {
   const four = lineup("toyota-prius", "kia-telluride", "bmw-m5", "tesla-model-y");

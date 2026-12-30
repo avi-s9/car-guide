@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { CLASS_ONE, POWER_NAME, SOURCES, byId, dealerUrl, money, nameOf, type Car } from "../lib/cars";
+import { CLASS_ONE, ECO_SOURCES, POWER_NAME, SOURCES, byId, dealerUrl, money, nameOf, type Car } from "../lib/cars";
 import { versus, whyNo, whyYes, type Ranked, type Result } from "../lib/match";
 import { MOST } from "../lib/compare";
 import { togglePick, usePicks } from "../lib/picks";
@@ -18,9 +18,10 @@ export function Facts({ car }: { car: Car }) {
       <div><dt>Seats</dt><dd>Up to {car.seats}</dd></div>
       <div><dt>Runs on</dt><dd>{car.powers.map((p) => POWER_NAME[p]).join(", ")}</dd></div>
       <div><dt>Drive</dt><dd>{DRIVE[car.drive]}</dd></div>
-      <div><dt>Economy</dt><dd>{economy ? <>{economy} <small>best version, EPA{car.ecoYear ? ` ${car.ecoYear}` : ""}</small></> : "Not added yet"}</dd></div>
+      <div><dt>Economy</dt><dd>{economy ? <>{economy} <small>best {car.ecoNote === "awd" ? "all-wheel-drive version" : "rated version"}, {car.ecoYear} model</small></> : "No official rating found"}</dd></div>
       <div><dt>Crash rating</dt><dd>{car.stars ? <>{car.stars} of 5 stars <small>NHTSA overall, {car.starsYear} model</small></> : "No overall rating from NHTSA for this model year"}</dd></div>
-      <p>Price: <a href={src.url} target="_blank" rel="noreferrer">{src.name}</a>, {src.seen}. Seats, drive and fuel types are our own reading, so confirm them with the dealer.</p>
+      <p>Price: <a href={src.url} target="_blank" rel="noreferrer">{src.name}</a>, {src.seen}.{" "}
+        {car.ecoSrc && <>Economy: {[...car.ecoSrc].map((k, i) => <span key={k}>{i > 0 && " and "}<a href={ECO_SOURCES[k].url} target="_blank" rel="noreferrer">{ECO_SOURCES[k].name}</a></span>)}.{" "}</>}Seats, drive and fuel types are our own reading, so confirm them with the dealer.</p>
     </dl>
   );
 }
