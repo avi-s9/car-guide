@@ -27,6 +27,8 @@ export interface Profile {
   need: Need;
   /** Crash ratings matter to this person. */
   safe?: boolean;
+  /** So does a good record with owners. */
+  calm?: boolean;
 }
 
 export const zero = (): Weights => Object.fromEntries(TRAITS.map((t) => [t, 0])) as Weights;
@@ -111,6 +113,8 @@ export function score(c: Car, p: Profile): number {
   // The listed price is for another version, so this one may cost more than it looks.
   if (p.need.powers && !p.need.powers.includes(c.powers[0])) s -= 0.03;
   if (p.safe) s += c.stars === 5 ? 0.06 : c.stars === 4 ? 0.02 : c.stars ? -0.05 : 0;
+  // Complaints are a rough signal, so they nudge the order and never decide it.
+  if (p.calm && c.gripes) s += c.gripes.index <= 60 ? 0.06 : c.gripes.index < 80 ? 0.03 : c.gripes.index >= 175 ? -0.06 : c.gripes.index > 120 ? -0.03 : 0;
   // Spending far below what you allowed is fine, but the nicest car you can afford usually isn't the cheapest.
   if (Number.isFinite(p.need.budget)) s -= 0.05 * Math.max(0, 0.55 - withDelivery(c) / p.need.budget) * (p.weights.thrift < 4 ? 1 : 0);
   return Math.round(Math.max(0, Math.min(1, s)) * 1000) / 10;

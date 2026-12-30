@@ -1,4 +1,4 @@
-import { CARS, CLASS_NAME, POWER_NAME, byId, has, money, pumpable, withDelivery, type Car, type CarClass, type Power } from "./cars.ts";
+import { CARS, CLASS_NAME, POWER_NAME, byId, gripeWords, gripeYears, has, money, pumpable, withDelivery, type Car, type CarClass, type Power } from "./cars.ts";
 import { TRAITS, openNeed, rank, ruledOut, traitsOf, zero, type Need, type Profile, type Ranked, type Result, type Trait } from "./match.ts";
 
 /** The straightforward quiz. Every question can be skipped, and every answer means what it says. */
@@ -11,6 +11,7 @@ interface Choice {
   cls?: CarClass;
   power?: Power;
   safe?: boolean;
+  calm?: boolean;
 }
 export interface Ask {
   id: "budget" | "seats" | "use" | "body" | "fuel" | "awd" | "matters";
@@ -87,7 +88,7 @@ export const ASKS: Ask[] = [
   {
     id: "matters", label: "Matters most", max: 3,
     ask: "What matters most to you?",
-    note: "Pick up to three. Reliability is not here because we do not have data on it yet, so check that separately.",
+    note: "Pick up to three. Owner complaints are the best free clue to reliability, but they are not the same thing.",
     options: [
       { text: "Low price", add: { thrift: 5 } },
       { text: "Using less gas", add: { green: 5 } },
@@ -96,6 +97,7 @@ export const ASKS: Ask[] = [
       { text: "Room for people and stuff", short: "Room", add: { space: 5 } },
       { text: "Fun to drive", add: { sport: 5 } },
       { text: "Something you do not see everywhere", short: "Something different", add: { quirk: 5 } },
+      { text: "Fewer complaints from owners", short: "Fewer complaints", calm: true },
     ],
   },
 ];
@@ -130,17 +132,18 @@ const chosen = (f: Found, id: Ask["id"]) => {
 
 export function finderProfile(f: Found): Profile {
   const weights = zero(), need = openNeed();
-  let safe = false;
+  let safe = false, calm = false;
   for (const a of ASKS) for (const o of chosen(f, a.id)) {
     for (const [t, v] of Object.entries(o.add ?? {})) weights[t as Trait] += v!;
     Object.assign(need, o.need ?? {});
     if (o.cls) need.onlyClasses = [...(need.onlyClasses ?? []), o.cls];
     if (o.power) need.powers = [...(need.powers ?? []), o.power];
     if (o.safe) safe = true;
+    if (o.calm) calm = true;
   }
   // Nothing said about taste: lean gently on price and room so the list is not arbitrary.
   if (TRAITS.every((t) => !weights[t])) { weights.thrift = 1; weights.space = 1; }
-  return { weights, need, safe };
+  return { weights, need, safe, calm };
 }
 
 /** Cars that pass every limit so far. */
@@ -241,6 +244,8 @@ export function reasons(c: Car, p: Profile): { good: string[]; check: string[] }
   const under = n.budget - withDelivery(c);
   if (Number.isFinite(under) && under >= 1000) good.push(`${c.delivery == null ? "About " : ""}${money(Math.floor(under / 100) * 100)} under your limit`);
   if (p.safe && c.stars === 5) good.push(`5 of 5 stars overall from NHTSA (${c.starsYear} model)`);
+  const g = c.gripes;
+  if (p.calm && g && g.index < 80) good.push(`Owner complaints: ${gripeWords(g).toLowerCase()} (${gripeYears(g)})`);
   for (const k of cares) {
     if (k === "green") {
       const saver = wanted(c, n).filter((x) => x === "e" || x === "h" || x === "p");
@@ -253,6 +258,10 @@ export function reasons(c: Car, p: Profile): { good: string[]; check: string[] }
     else if (t[k] >= (k === "compact" || k === "haul" ? 3 : 4)) good.push(GOOD[k]);
   }
 
+  // Worth hearing even if they did not ask, but asking moves it up.
+  const grumble = g && g.index > (p.calm ? 120 : 174) ? `Owner complaints: ${gripeWords(g).toLowerCase()}${g.about ? `, most often about ${g.about}` : ""} (${gripeYears(g)})` : null;
+  if (p.calm) check.push(...(grumble ? [grumble] : g ? [] : ["We have no owner complaint count we trust for it"]));
+
   const versions = wanted(c, n);
   const saver = p.weights.green >= 5 && c.powers[0] === "g" ? versions.find((x) => x !== "g") : undefined;
   const priced = versions.includes(c.powers[0]) ? saver : versions[0];
@@ -263,6 +272,7 @@ export function reasons(c: Car, p: Profile): { good: string[]; check: string[] }
   if (p.safe && c.stars != null && c.stars < 5) check.push(`${c.stars} of 5 stars overall from NHTSA`);
   if (p.weights.haul >= 5) check.push("We do not have tow ratings, so check it can pull what you need");
   for (const k of cares) if (k !== "thrift" && t[k] <= 2 && !(k === "green" && versions.some((x) => x !== "g"))) check.push(POOR[k]);
+  if (grumble && !p.calm) check.push(grumble);
   if (!pumpable(c) && has(c, "e")) check.push("Electric only, so plan where you will charge");
   if (c.delivery == null) check.push("Delivery charge not published, so the total is our estimate");
   return { good: good.slice(0, 4), check: check.slice(0, 3) };

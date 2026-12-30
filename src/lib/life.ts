@@ -63,7 +63,7 @@ export function asCar(m: Mine): Car {
   return {
     id: "mine", make: "Your", model: CLASS_ONE[m.cls], year: m.year, cls: m.cls, powers: [m.power], price: m.worth, delivery: "inc", src: "c",
     seats: SEATS[m.cls], drive: m.awd ? "a" : "n", sport: m.cls === "sport" ? 4 : 1, lux: 2, rugged: Math.min(5, RUGGED[m.cls] + (m.awd ? 1 : 0)), quirk: 1, line: "",
-    mpg: m.mpg, range: null, ecoYear: null, ecoSrc: null, ecoNote: null, pricedMpg: m.mpg, pricedKwh: null, fuel: "r", stars: null, starsYear: null, popular: false,
+    mpg: m.mpg, range: null, ecoYear: null, ecoSrc: null, ecoNote: null, pricedMpg: m.mpg, pricedKwh: null, fuel: "r", stars: null, starsYear: null, popular: false, gripes: null,
   };
 }
 export const typicalMpg = (cls: CarClass, power: Kind) => {

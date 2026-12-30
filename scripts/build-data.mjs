@@ -13,6 +13,7 @@ const POWER = "ghpef";
 const SOURCES = ["c", "b", "m", "k", "v", "e"];
 
 const economy = new Map(rows("data/economy.psv").map((r) => [r[0], r]));
+const complaints = new Map(rows("data/complaints.psv").map((r) => [r[0], r]));
 const safety = new Map(rows("data/safety.psv").map((r) => [r[0], r]));
 // Best sellers, Jan to Sep 2026, by the name each maker reports. Used to decide what counts as "overlooked".
 const popular = new Set(rows("data/best-sellers.psv").map((r) => r[0]));
@@ -33,6 +34,7 @@ const cars = rows("data/cars.psv").map((r) => {
   const [sport, lux, rugged, quirk] = [...scores].map(Number);
   const eco = economy.get(id);
   const safe = safety.get(id);
+  const gripes = complaints.get(id);
   return {
     id, make, model, year: year ? +year : null, cls, powers, price: +price,
     delivery: delivery === "inc" ? "inc" : delivery ? +delivery : null,
@@ -41,6 +43,7 @@ const cars = rows("data/cars.psv").map((r) => {
     pricedMpg: eco?.[4] ? +eco[4] : null, pricedKwh: eco?.[5] ? +eco[5] : null, fuel: eco?.[6]?.trim() || null,
     ecoSrc: eco?.[7] || null, ecoNote: eco?.[8] || null,
     stars: safe?.[1] ? +safe[1] : null, starsYear: safe?.[2] ? +safe[2] : null,
+    gripes: gripes ? { index: +gripes[1], from: +gripes[2], to: +gripes[3], count: +gripes[4], about: gripes[5] || null, covers: gripes[6]?.trim() || null } : null,
     popular: popular.has(id),
   };
 });
@@ -51,12 +54,17 @@ for (const [id, r] of economy) {
   if (!/^[ucm]+$/.test(r[7] ?? "")) bad.push(`economy ${id}: source ${r[7]}`);
   if (r[8] && !["awd", "near"].includes(r[8])) bad.push(`economy ${id}: note ${r[8]}`);
 }
+for (const [id, r] of complaints) {
+  if (r.length !== 7) bad.push(`complaints ${id}: ${r.length} columns`);
+  if (!(+r[1] >= 1 && +r[1] <= 3000)) bad.push(`complaints ${id}: index ${r[1]}`);
+  if (!(+r[2] >= 2010 && +r[2] <= +r[3] && +r[3] <= 2027)) bad.push(`complaints ${id}: years ${r[2]} to ${r[3]}`);
+}
 const ids = new Set(cars.map((c) => c.id));
 if (ids.size !== cars.length) bad.push("duplicate ids");
-for (const [name, set] of [["economy", economy.keys()], ["safety", safety.keys()], ["best-sellers", popular]])
+for (const [name, set] of [["economy", economy.keys()], ["safety", safety.keys()], ["complaints", complaints.keys()], ["best-sellers", popular]])
   for (const id of set) if (!ids.has(id)) bad.push(`${name}: no such car ${id}`);
 if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
 
 mkdirSync(new URL("src/data/", root), { recursive: true });
 writeFileSync(new URL("src/data/cars.json", root), "[\n" + cars.map((c) => JSON.stringify(c)).join(",\n") + "\n]\n");
-console.log(`${cars.length} cars, ${cars.filter((c) => c.mpg || c.range).length} with economy, ${cars.filter((c) => c.stars).length} with safety stars, ${popular.size} best sellers`);
+console.log(`${cars.length} cars, ${cars.filter((c) => c.mpg || c.range).length} with economy, ${cars.filter((c) => c.stars).length} with safety stars, ${cars.filter((c) => c.gripes).length} with owner complaints, ${popular.size} best sellers`);

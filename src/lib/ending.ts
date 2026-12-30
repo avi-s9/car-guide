@@ -1,7 +1,7 @@
 import { list, money } from "./cars.ts";
 import { eventById } from "./events.ts";
 import type { Run, Told } from "./life.ts";
-import { CLEAR, MATTER, mark } from "./priorities.ts";
+import { CLEAR, MATTER, mark, type Matter } from "./priorities.ts";
 
 /** How the story ends: which car, why, and whether to buy one at all. */
 export interface Ending {
@@ -43,13 +43,17 @@ function decide(t: Told): Ending | null {
     return { winner: null, head: b.length ? `${The(r)} struggles with ${woes(b)}` : any ? `${The(r)} gets through all of it` : `${The(r)} costs about ${money(r.cost.month)} a month to live with`, say: "Add another car, or the one you own now, to see whether something else does better." };
   }
 
-  const picked = life.matters.filter((m) => m !== "cost");
+  // Something only counts when every car still in the running has a figure for it, and we say when one does not.
+  const wanted = life.matters.filter((m) => m !== "cost");
+  const blank = (m: Matter) => pool.filter((r) => mark(m, r, pool) == null);
+  const picked = wanted.filter((m) => !blank(m).length);
+  const missing = wanted.filter((m) => blank(m).length);
+  const skipped = missing.length && pool.length > 1 ? ` We have no ${list(missing.map((m) => (m === "owners" ? "owner complaint" : MATTER[m].noun)))} figure for ${list([...new Set(missing.flatMap(blank))].map(the))}, so that did not count.` : "";
   /** The best of these for this person: what they care about first, then money, then fewer awkward moments. */
   const choose = (from: Run[]): { run: Run; by: "only" | "taste" | "money" | "ease" } => {
     if (from.length === 1) return { run: from[0], by: "only" };
     const cheap = [...from].sort((a, b) => a.cost.total - b.cost.total);
-    // An unrated car cannot win or lose on crash ratings.
-    const asks = picked.filter((m) => from.every((r) => mark(m, r, from) != null));
+    const asks = picked;
     if (asks.length) {
       const scored = from.map((r) => ({ r, n: asks.reduce((s, m) => s + mark(m, r, from)!, 0) / asks.length })).sort((a, b) => b.n - a.n);
       const need = Math.max(...asks.map(CLEAR)) / asks.length;
@@ -67,7 +71,7 @@ function decide(t: Told): Ending | null {
   const first = choose(pool);
   const win = first.run;
   const nouns = list(picked.map((m) => MATTER[m].noun));
-  const through = !any ? "" : bad.get(win.id)!.length ? ` It still struggles with ${woes(bad.get(win.id)!)}.` : " It gets through everything on the way.";
+  const through = !any ? skipped : bad.get(win.id)!.length ? ` It still struggles with ${woes(bad.get(win.id)!)}.${skipped}` : ` It gets through everything on the way.${skipped}`;
 
   if (win.mine) {
     const next = [...news].sort((a, b) => a.cost.total - b.cost.total)[0];
@@ -112,7 +116,7 @@ function decide(t: Told): Ending | null {
   if (first.by === "taste") {
     const cheap = others.filter((r) => !r.mine).sort((a, b) => a.cost.total - b.cost.total)[0];
     const more = cheap ? -gapTo(cheap) : 0;
-    return { winner: win.id, head: `For ${nouns}, through all of this, it is the ${win.short}`, say: `${cheap ? (Math.abs(more) < win.cost.total * CLOSE ? `It costs about the same as ${the(cheap)}.` : more > 0 ? `It costs about ${monthly(more, years)} a month more than ${the(cheap)}.` : "It is also the cheapest of the new ones to live with.") : ""}${through}${keep}`.trim() };
+    return { winner: win.id, head: `For ${nouns}, ${any ? "through all of this, " : ""}it is the ${win.short}`, say: `${cheap ? (Math.abs(more) < win.cost.total * CLOSE ? `It costs about the same as ${the(cheap)}.` : more > 0 ? `It costs about ${monthly(more, years)} a month more than ${the(cheap)}.` : "It is also the cheapest of the new ones to live with.") : ""}${through}${keep}`.trim() };
   }
   const next = others.filter((r) => !r.mine)[0];
   if (first.by === "ease" || (next && gapTo(next) < win.cost.total * CLOSE)) {
@@ -121,6 +125,6 @@ function decide(t: Told): Ending | null {
   return {
     winner: win.id,
     head: any ? (least ? `The ${win.short} comes closest, for the least money` : `The ${win.short} gets through all of it for the least`) : `The ${win.short} costs the least to live with`,
-    say: `${next ? `It saves you about ${monthly(gapTo(next), years)} a month next to ${the(next)}.` : ""}${least ? through : ""}${keep}`.trim(),
+    say: `${next ? `It saves you about ${monthly(gapTo(next), years)} a month next to ${the(next)}.` : ""}${least ? through : skipped}${keep}`.trim(),
   };
 }

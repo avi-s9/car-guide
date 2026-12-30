@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CARS, byId, withDelivery } from "./cars.ts";
+import { CARS, byId, gripeWords, withDelivery } from "./cars.ts";
 import { QUESTIONS, decodeAnswers, encodeAnswers } from "./quiz.ts";
 import { neverWhy, profileFrom, rank, ruledOut, versus, whyNo, whyYes } from "./match.ts";
 import { ASKS, blank, changes, finderHash, finderProfile, fitting, readFinder, reasons, shortlist, type Found } from "./finder.ts";
@@ -255,9 +255,42 @@ test("a paid-off car usually wins on money, and life can change that", () => {
   assert.match(e.head, /^Keep your car until the baby arrives, then get the RAV4$/);
 });
 
+test("what someone cares about only counts when every car has a figure, and the ending says so", () => {
+  const mine = freshMine("csuv", "g", 2018);
+  const e = ending(live({ ...plain, mine, matters: ["safety"] }))!;
+  assert.doesNotMatch(e.head, /crash safety/);
+  assert.match(e.say, /no crash safety figure for your car, so that did not count/);
+  assert.match(ending(live({ ...plain, matters: ["comfort"], cars: ["honda-civic", "lexus-es"] }))!.head, /^For comfort, through this, it is the ES$|^For comfort, it is the ES$/);
+});
+
 test("life links refuse junk", () => {
   assert.equal(readLife("#lifeboat"), null);
   assert.deepEqual(readLife("#life"), { life: { cars: [] }, whole: false });
   const o = readLife("#life?cars=nope,honda-civic,honda-civic,toyota-mirai&is=baby.2,baby.3,zap.1,dog.9&years=99&miles=x&people=-1&own=boat_g_1&gas=&for=cost,zzz")!.life;
   assert.deepEqual(o, { cars: ["honda-civic"], mine: null, events: [{ id: "baby", year: 2 }], years: 5, miles: 15000, people: 2, gas: USUAL.gas, power: USUAL.power, loan: true, plug: true, matters: ["cost"] });
+});
+
+test("owner complaints: honest words, a nudge and never a limit", () => {
+  const have = CARS.filter((c) => c.gripes);
+  assert.ok(have.length > 110);
+  for (const c of have) assert.ok(gripeWords(c.gripes!) && !/undefined|NaN/.test(gripeWords(c.gripes!)), c.id);
+  // Same name, different car: the old one's record must not follow it.
+  for (const id of ["dodge-charger", "jeep-cherokee", "toyota-c-hr", "kia-k4", "kia-sportage"]) assert.equal(byId.get(id)!.gripes, null, id);
+  assert.equal(byId.get("ford-f-150")!.gripes!.covers, "all F-Series pickups");
+
+  const calm = answer({ matters: [7] }), any = answer({});
+  assert.equal(fitting(calm).size, fitting(any).size);
+  assert.deepEqual(readFinder(finderHash(calm)), calm);
+  const mean = (f: Found) => { const g = shortlist(f).picks.flatMap((r) => r.car.gripes?.index ?? []); return g.reduce((a, b) => a + b, 0) / g.length; };
+  assert.ok(mean(calm) < 80, String(mean(calm)));
+  const { check } = reasons(byId.get("honda-prologue")!, finderProfile(calm));
+  assert.ok(check.some((x) => x.startsWith("Owner complaints: about 20 times the average, most often about steering")), check.join("; "));
+});
+
+test("owner complaints lead the comparison only when picked and clearly apart", () => {
+  const say = (ids: string[]) => headline(lineup(...ids), ["owners"])!;
+  assert.match(say(["toyota-camry", "honda-accord"]).head, /^For fewer owner complaints, it is the Toyota Camry$/);
+  assert.match(say(["toyota-camry", "toyota-corolla"]).head, /little between them/);
+  assert.match(say(["toyota-camry", "honda-accord", "kia-k4"]).say, /no complaint record for the K4/);
+  assert.deepEqual(mattersFrom(zeroed, false, true), ["owners"]);
 });
