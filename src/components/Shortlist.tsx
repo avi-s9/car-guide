@@ -1,0 +1,117 @@
+import { useCallback, useMemo, useState } from "react";
+import { CARS, CLASS_ONE, money, nameOf, sticker, withDelivery, type Car } from "../lib/cars";
+import { changes, finderHash, reasons, shortlist, summary, type Found } from "../lib/finder";
+import type { Ranked } from "../lib/match";
+import { listUrl, track } from "../lib/site";
+import { CarShape, paintOf } from "./CarShape";
+import { CarSheet } from "./CarSheet";
+import { Lot } from "./Lot";
+import { Relaxed } from "./Relaxed";
+
+interface Props {
+  found: Found;
+  onEdit: (step: number) => void;
+  onChange: (f: Found) => void;
+  onRestart: () => void;
+}
+
+const nth = (n: number) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
+
+export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
+  const list = useMemo(() => shortlist(found), [found]);
+  const { result, picks, mine, count } = list;
+  const loosen = useMemo(() => (count < 5 ? changes(found) : []), [found, count]);
+  const ranked = useMemo(() => new Map(result.all.map((r) => [r.car.id, r])), [result]);
+  const marks = useMemo(() => new Map([...mine.map((r) => [r.car.id, "You"] as const), ...picks.map((r, i) => [r.car.id, String(i + 1)] as const)]), [mine, picks]);
+  const [open, setOpen] = useState<Car | null>(null);
+  const [said, setSaid] = useState("");
+  const show = useCallback((c: Car) => setOpen(c), []);
+  const brands = new Set(picks.map((r) => r.car.make)).size;
+
+  const copy = async () => {
+    const url = listUrl(finderHash(found));
+    track("list_share");
+    try { await navigator.clipboard.writeText(url); setSaid("Link copied."); } catch { setSaid(url); }
+  };
+
+  const details = (r: Ranked) => {
+    const why = reasons(r.car, list.asked);
+    return (
+      <div className="forcheck">
+        {why.good.length > 0 && <div><h4>Why it fits</h4><ul>{why.good.map((x) => <li key={x}>{x}</li>)}</ul></div>}
+        {why.check.length > 0 && <div><h4>Worth knowing</h4><ul>{why.check.map((x) => <li key={x}>{x}</li>)}</ul></div>}
+      </div>
+    );
+  };
+  const title = (r: Ranked) => (
+    <>
+      <h3>{nameOf(r.car)}</h3>
+      <p className="from">{r.car.delivery == null ? "About " : "From "}{money(r.car.delivery == null ? Math.round(withDelivery(r.car) / 100) * 100 : sticker(r.car))} with delivery. {CLASS_ONE[r.car.cls][0].toUpperCase() + CLASS_ONE[r.car.cls].slice(1)}, up to {r.car.seats} seats.</p>
+    </>
+  );
+
+  return (
+    <main className="short">
+      <section className="short-head">
+        <h1>{picks.length === 1 ? "One car worth a look" : `${picks.length} cars worth a look`}</h1>
+        <p>{count
+          ? <>{count} of {CARS.length} new cars fit these answers. {count > picks.length && "These suit them best"}{count > picks.length && (brands === picks.length ? ", one from each brand so you see the range." : ".")}</>
+          : "Nothing fits every answer, so these come closest."}</p>
+        <ul className="asked" aria-label="Your answers">{summary(found).map((s) => (
+          <li key={s.step}><button onClick={() => onEdit(s.step)}><small>{s.label}</small> {s.value}<span className="sr">. Change this answer</span></button></li>))}</ul>
+        <Relaxed r={list} />
+        {loosen.length > 0 && <div className="loosen">
+          <h2>Change one answer to see more</h2>
+          <div className="row">{loosen.map((c) => (
+            <button key={c.label} className="ghost" onClick={() => onChange(c.found)}>{c.label} ({c.count} {c.count === 1 ? "car" : "cars"})</button>))}</div>
+        </div>}
+      </section>
+      <section className="short-list">
+        <ol>{picks.map((r, i) => (
+          <li key={r.car.id}>
+            <div className="art"><b className="num">{i + 1}</b><CarShape cls={r.car.cls} paint={paintOf(r.car.powers[0])} lit /></div>
+            <div>
+              {title(r)}
+              {details(r)}
+              <button className="link" onClick={() => show(r.car)}>Details, sources and dealers</button>
+            </div>
+          </li>))}</ol>
+        {mine.length > 0 && <div className="had">
+          <h2>{mine.length === 1 ? "The car" : "The cars"} you already had in mind</h2>
+          <ul>{mine.map((r) => {
+            const place = result.fits.indexOf(r) + 1;
+            return (
+              <li key={r.car.id}>
+                {title(r)}
+                {place
+                  ? <><p><strong>Fits.</strong> It ranks {nth(place)} of the {result.fits.length} that do.</p>{details(r)}</>
+                  : <><p><strong>Does not fit these answers.</strong></p><ul className="why">{r.out.map((x) => <li key={x}>{x}</li>)}</ul></>}
+                <button className="link" onClick={() => show(r.car)}>Details, sources and dealers</button>
+              </li>);
+          })}</ul>
+        </div>}
+        <div className="row short-do">
+          <button className="yellow" onClick={copy}>Copy a link to this list</button>
+          <button className="ghost" onClick={onRestart}>Start over</button>
+        </div>
+        <p role="status" className="said">{said}</p>
+        <p className="how">Budget, seats, body type, fuel and must-have all-wheel drive are firm limits. After that we rank by what you said matters. Comfort, fun, ruggedness and room are our own judgment, not test results. No brand pays to be here.</p>
+      </section>
+      <section className="lotband">
+        <div className="lothead">
+          <h2>Where they sit among all {CARS.length}</h2>
+          <p>Headlights on means it fits. Tap a dark one to see what rules it out.</p>
+        </div>
+        <Lot ranked={ranked} marks={marks} onOpen={show} />
+      </section>
+      <section className="bridge fun">
+        <div>
+          <h2>Done being sensible?</h2>
+          <p>The fun quiz gives you a license plate and the car you should never own.</p>
+        </div>
+        <a className="yellow" href="#quiz" onClick={() => track("quiz_start")}>Which car are you?</a>
+      </section>
+      {open && <CarSheet key={open.id} car={open} result={result} ranked={ranked.get(open.id)} mine={found.mine[0] ?? null} onClose={() => setOpen(null)} />}
+    </main>
+  );
+}

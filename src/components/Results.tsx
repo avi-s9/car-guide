@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CARS, byId, money, nameOf, sticker, type Car } from "../lib/cars";
-import { neverWhy, profileFrom, rank, versus, whyNo, whyYes, type Ranked, type Result } from "../lib/match";
+import { neverWhy, profileFrom, rank, versus, whyNo, whyYes, type Ranked } from "../lib/match";
 import { plateFor } from "../lib/plates";
 import { encodeAnswers, type Answers } from "../lib/quiz";
 import { applyTweaks, understand, type Tweak } from "../lib/refine";
@@ -9,21 +9,8 @@ import { CarShape, paintOf } from "./CarShape";
 import { CarSheet } from "./CarSheet";
 import { Lot } from "./Lot";
 import { PlateArt } from "./PlateArt";
+import { Relaxed } from "./Relaxed";
 import { ShareBox } from "./ShareBox";
-
-const GAVE: Record<Result["relaxed"][number], string> = {
-  fuel: "how it is fueled",
-  awd: "all-wheel drive",
-  plug: "having a plug at home",
-  budget: "your price limit",
-};
-const list = (a: string[]) => (a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
-
-function Relaxed({ r }: { r: Result }) {
-  if (!r.relaxed.length) return null;
-  return <p className="relaxed">No new car on sale fits everything you asked for, so we bent on {list(r.relaxed.map((x) => GAVE[x]))}.
-    {r.relaxed.includes("budget") && " A used one may fit your price."}</p>;
-}
 
 function Pick({ mark, kind, r, why, onOpen }: { mark: string; kind: string; r: Ranked; why: string[]; onOpen: (c: Car) => void }) {
   return (
@@ -137,6 +124,13 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
         <Lot ranked={ranked} marks={marks} onOpen={show} />
       </section>
       <ShareBox plate={plate} picks={cardPicks} url={shareUrl(plate.slug, resultHash(encodeAnswers(answers), mine))} />
+      <section className="bridge">
+        <div>
+          <h2>{visiting ? "Need a real car, not a personality?" : "That was the fun one. Buying for real?"}</h2>
+          <p>Answer eight plain questions about budget, space and fuel, and get a shortlist worth test driving.</p>
+        </div>
+        <a className="yellow" href="#find" onClick={() => track("finder_start")}>Find the right car</a>
+      </section>
       <p className="again"><button className="ghost" onClick={onRestart}>{visiting ? "Take the quiz" : "Take it again"}</button></p>
       {open && <CarSheet key={open.id} car={open} result={now} ranked={ranked.get(open.id)} mine={mine} onClose={() => setOpen(null)} />}
     </main>
