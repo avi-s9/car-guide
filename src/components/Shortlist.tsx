@@ -2,11 +2,12 @@ import { useCallback, useMemo, useState } from "react";
 import { CARS, CLASS_ONE, list as joined, money, nameOf, sticker, withDelivery, type Car } from "../lib/cars";
 import { MOST, compareHash } from "../lib/compare";
 import { changes, finderHash, reasons, shortlist, summary, type Found } from "../lib/finder";
-import { lifeStart } from "../lib/life";
+import { MOST_NEW, lifeStart } from "../lib/life";
 import type { Ranked } from "../lib/match";
 import { listUrl, track } from "../lib/site";
 import { CarShape, paintOf } from "./CarShape";
 import { CarSheet } from "./CarSheet";
+import { LifeCall } from "./LifeCall";
 import { Lot } from "./Lot";
 import { Relaxed } from "./Relaxed";
 
@@ -33,6 +34,10 @@ export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
   // Room for up to two of their own cars next to our top ones.
   const own = mine.slice(0, 2).map((r) => r.car);
   const lineup = [...picks.slice(0, MOST - own.length).map((r) => r.car), ...own];
+
+  // The simulator holds three, so their own cars go in first and ours fill the rest.
+  const living = [...own, ...picks.map((r) => r.car)].slice(0, MOST_NEW);
+  const people = Math.max(2, list.asked.need.seats);
 
   const copy = async () => {
     const url = listUrl(finderHash(found));
@@ -66,6 +71,7 @@ export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
         <ul className="asked" aria-label="Your answers">{summary(found).map((s) => (
           <li key={s.step}><button onClick={() => onEdit(s.step)}><small>{s.label}</small> {s.value}<span className="sr">. Change this answer</span></button></li>))}</ul>
         <Relaxed r={list} />
+        {living.length > 1 && <p className="ahead">Rather see them in action? <a href={lifeStart(living.map((c) => c.id), people)} onClick={() => track("life_open")}>Drive five years with the {joined(living.map((c) => c.model))}</a></p>}
         {loosen.length > 0 && <div className="loosen">
           <h2>Change one answer to see more</h2>
           <div className="row">{loosen.map((c) => (
@@ -100,7 +106,6 @@ export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
           <h2>Now put them side by side</h2>
           <p>See what the {joined(lineup.map(nameOf))} would cost you over five years, and which one wins on what matters to you.</p>
           <a className="yellow" href={compareHash(lineup.map((c) => c.id))}>Compare them side by side</a>
-          <p className="or-live">Or <a href={lifeStart(lineup.map((c) => c.id))} onClick={() => track("life_open")}>play out the next five years with them</a>, babies and blizzards included.</p>
         </div>}
         <div className="row short-do">
           <button className="yellow" onClick={copy}>Copy a link to this list</button>
@@ -109,6 +114,7 @@ export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
         <p role="status" className="said">{said}</p>
         <p className="how">Budget, seats, body type, fuel and must-have all-wheel drive are firm limits. After that we rank by what you said matters. Comfort, fun, ruggedness and room are our own judgment, not test results. No brand pays to be here.</p>
       </section>
+      <LifeCall cars={living} people={people} title={living.length > 1 ? "Good on paper. How about in year three?" : "Good on paper. Now live with it"} />
       <section className="lotband">
         <div className="lothead">
           <h2>Where they sit among all {CARS.length}</h2>
