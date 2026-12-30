@@ -31,7 +31,7 @@ Hyundai|Sonata|2027|sedan|g,h|27600||c|5|o|1201|A family sedan with a light bar 
 Kia|K5|2027|sedan|g|27690|1245|c|5|o|3201|Dressed for a party it was not told is casual.
 Nissan|Altima|2027|sedan|g|27790|1275|c|5|o|2100|Its reputation arrives slightly before it does.
 Mitsubishi|Eclipse Cross|2026|csuv|g|27795|1995|c|5|a|1112|You will be the only one on your street with it.
-Ford|Maverick|2027|truck|g,h|28145||c|5|o|1132|A truck for people who parallel park.
+Ford|Maverick|2027|truck|h,g|28145||c|5|o|1132|A truck for people who parallel park.
 Honda|Accord|2026|sedan|g,h|28395|1195|c|5|n|3201|Has nothing to prove and proves it daily.
 Toyota|Prius|2027|small|h,p|28755||c|5|o|2202|The punchline that got hot.
 Kia|Sportage|2027|csuv|g,h,p|28990|1495|c|5|o|1121|Boomerang headlights, roomy trunk.
@@ -138,7 +138,7 @@ Genesis|GV60|2027|csuv|e|46250|1545|c|5|o|4405|Has a glass orb for a gear select
 Toyota|Highlander|2026|suv3|g,h|46270|1595|c|8|a|1221|Every cul-de-sac was issued one.
 Ram|2500|2026|truck|g|46855||c|6|o|0252|Comes with its own weather.
 Buick|Enclave|2027|suv3|g|46900|1995|c|7|o|0411|A quiet room for seven loud people.
-Lincoln|Corsair|2027|csuv|g|47445||c|5|a|1411|The chimes were recorded by an orchestra. Truly.
+Lincoln|Corsair|2027|csuv|h|47445||c|5|a|1411|The chimes were recorded by an orchestra. Truly.
 Lexus|ES|2027|sedan|e,h|47610|1395|c|5|o|1502|A spa day with a trunk.
 GMC|Sierra HD|2027|truck|g|48200|2795|c|6|o|0252|Subtle as a barn.
 Cadillac|CT5|2026|sedan|g|49200|1795|c|5|o|4402|America's answer, and a pretty good one.
@@ -167,7 +167,7 @@ Genesis|GV80|2027|suv3|g|58850|1595|c|7|o|2513|Hotel lobby, but it corners.
 Hyundai|IONIQ 9|2026|suv3|e|58955|1600|c|7|o|1414|A very calm whale.
 Cadillac|Lyriq|2027|msuv|e|59400|1895|c|5|o|2513|Lights up to say hello, like a dog would.
 Genesis|G80|2027|sedan|g|59450|1450|c|5|a|3503|The executive car for people who do their own research.
-Ram|1500|2027|truck|g|59995|2795|c|6|o|3352|Rides like a couch, tows like a tractor.
+Ram|1500|2027|truck|g|42575|2795|v|6|o|3352|Rides like a couch, tows like a tractor.
 Land Rover|Defender|2027|msuv|g|61000|1950|c|7|a|1454|Dressed for the Serengeti, seen at brunch.
 Land Rover|Range Rover Velar|2026|msuv|g|61600|1575|c|5|a|2523|So sleek the door handles hide.
 Chevrolet|Silverado EV|2027|truck|e|61900|2595|c|5|a|3243|A silent truck, which confuses everyone at the job site.
@@ -241,7 +241,7 @@ GMC|Hummer EV Pickup|2026|truck|e|97200|2695|c|5|a|3355|Can drive diagonally. Wi
 Cadillac|Escalade|2027|suv3|g|103900|2995|c|8|o|1534|Knows what it is, and so does everyone in the parking lot.
 Porsche|Taycan|2027|sport|e|111900||c|4|o|5504|Electric, and a Porsche second to nothing.
 Porsche|Panamera|2027|sedan|g,p|113000||c|4|o|5503|A 911 that had to bring coworkers.
-Land Rover|Range Rover|2027|msuv|p,g|113300|2450|c|5|a|1543|A country estate with number plates.
+Land Rover|Range Rover|2027|msuv|g,p|113300|2450|c|5|a|1543|A country estate with number plates.
 Cadillac|Escalade IQ|2026|suv3|e|127405|2895|c|7|a|2535|A great deal of battery wearing a great deal of Cadillac.
 Audi|e-tron GT|2026|sport|e|127700|1395|c|5|a|5504|Hushed, gorgeous and gone.
 Audi|RS 7|2026|sedan|g|132700|1395|c|5|a|5504|A hatchback, legally. Spiritually, a cannon.

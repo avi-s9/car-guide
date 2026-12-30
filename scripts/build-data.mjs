@@ -41,6 +41,7 @@ const cars = rows("data/cars.psv").map((r) => {
     src, seats: +seats, drive, sport, lux, rugged, quirk, line,
     mpg: eco?.[1] ? +eco[1] : null, range: eco?.[2] ? +eco[2] : null, ecoYear: eco?.[3] ? +eco[3] : null,
     pricedMpg: eco?.[4] ? +eco[4] : null, pricedKwh: eco?.[5] ? +eco[5] : null, fuel: eco?.[6]?.trim() || null,
+    ecoSrc: eco?.[7] || null, ecoNote: eco?.[8] || null,
     stars: safe?.[1] ? +safe[1] : null, starsYear: safe?.[2] ? +safe[2] : null,
     gripes: gripes ? { index: +gripes[1], from: +gripes[2], to: +gripes[3], count: +gripes[4], about: gripes[5] || null, covers: gripes[6]?.trim() || null } : null,
     popular: popular.has(id),
@@ -50,6 +51,8 @@ for (const [id, r] of economy) {
   if (r[4] && !(+r[4] >= 8 && +r[4] <= 70)) bad.push(`economy ${id}: priced mpg ${r[4]}`);
   if (r[5] && !(+r[5] >= 15 && +r[5] <= 90)) bad.push(`economy ${id}: kWh per 100 miles ${r[5]}`);
   if (r[6]?.trim() && !["r", "p", "d"].includes(r[6].trim())) bad.push(`economy ${id}: fuel ${r[6]}`);
+  if (!/^[ucm]+$/.test(r[7] ?? "")) bad.push(`economy ${id}: source ${r[7]}`);
+  if (r[8] && !["awd", "near"].includes(r[8])) bad.push(`economy ${id}: note ${r[8]}`);
 }
 for (const [id, r] of complaints) {
   if (r.length !== 7) bad.push(`complaints ${id}: ${r.length} columns`);
