@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { CARS, byId, withDelivery } from "./cars.ts";
 import { QUESTIONS, decodeAnswers, encodeAnswers } from "./quiz.ts";
 import { neverWhy, profileFrom, rank, ruledOut, versus, whyNo, whyYes } from "./match.ts";
+import { ASKS, blank, changes, finderHash, finderProfile, fitting, readFinder, reasons, shortlist, type Found } from "./finder.ts";
 import { PLATES, plateFor } from "./plates.ts";
 import { compareHash, readCompare } from "./compare.ts";
 import { USUAL, costsOf } from "./costs.ts";
@@ -78,6 +79,46 @@ test("comparisons state real differences", () => {
   assert.ok(out.some((l) => l.text === "Seats 8 instead of 5" && l.good));
   assert.ok(whyYes(byId.get("toyota-sienna")!, profileFrom(QUESTIONS.map(() => 0))).length);
   assert.ok(CARS.length > 240);
+});
+
+function* buyers(n: number): Generator<Found> {
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) yield {
+    picks: ASKS.map((q) => [...new Set(Array.from({ length: Math.floor(rnd() * (Math.min(q.max, 3) + 1)) }, () => Math.floor(rnd() * q.options.length)))].sort()),
+    mine: rnd() < 0.5 ? [] : [CARS[Math.floor(rnd() * CARS.length)].id],
+  };
+}
+const answer = (over: Partial<Record<(typeof ASKS)[number]["id"], number[]>>, mine: string[] = []): Found =>
+  ({ picks: ASKS.map((q) => over[q.id] ?? []), mine });
+
+test("shortlist: limits hold, or it says what it bent", () => {
+  for (const f of buyers(1500)) {
+    const s = shortlist(f), { need } = finderProfile(f);
+    assert.ok(s.picks.length, "always something to look at: " + finderHash(f));
+    assert.equal(s.relaxed.length === 0, s.count > 0, finderHash(f));
+    for (const r of s.picks) {
+      assert.ok(r.car.seats >= need.seats);
+      assert.ok(!f.mine.includes(r.car.id));
+      if (s.count) assert.deepEqual(ruledOut(r.car, need), []);
+    }
+    for (const c of changes(f)) assert.equal(fitting(c.found).size, c.count);
+    assert.deepEqual(readFinder(finderHash(f)), f);
+  }
+});
+
+test("shortlist: skipping everything works and brands are spread", () => {
+  const s = shortlist(blank());
+  assert.equal(new Set(s.picks.map((r) => r.car.make)).size, 5);
+  assert.equal(readFinder("#f-junk"), null);
+  assert.equal(readFinder("#f-1.2"), null);
+});
+
+test("shortlist: a hybrid sold mainly as gas warns about the price", () => {
+  const f = answer({ fuel: [1] });
+  const { check } = reasons(byId.get("hyundai-elantra")!, finderProfile(f));
+  assert.ok(check[0].includes("gas version"));
+  assert.ok(ruledOut(byId.get("hyundai-venue")!, finderProfile(f).need).length);
 });
 
 test("comparison links survive a round trip and drop junk", () => {

@@ -15,10 +15,13 @@ export function shareUrl(slug: string, hash: string) {
   return `${location.origin}/plate/${slug}/${hash}`;
 }
 
+/** A shortlist link opens the site itself, with the answers after the #. */
+export const listUrl = (hash: string) => (BASE || `${location.origin}/`) + hash;
+
 /** A comparison has no page of its own, so its link is just the site and the cars. */
 export const compareUrl = (hash: string) => (BASE || location.origin + "/") + hash;
 
-type Event = "quiz_start" | "quiz_finish" | "share" | "map_view" | "car_open" | "refine" | "dealer_click" | "compare_open" | "compare_add";
+type Event = "finder_start" | "finder_finish" | "list_share" | "quiz_start" | "quiz_finish" | "share" | "map_view" | "car_open" | "refine" | "dealer_click" | "compare_open" | "compare_add";
 declare global {
   interface Window { plausible?: (e: string, o?: { props: Record<string, string> }) => void }
 }

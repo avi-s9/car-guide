@@ -1,6 +1,10 @@
 # Blind Spot (Car Guide)
 
-A quiz called "Which car are you?" that opens onto every new car you can buy in the US. Nobody should buy a car without knowing what else was out there.
+Helps people work out which car to buy, by checking what they need against nearly every new car on sale in the US. Nobody should buy a car without knowing what else was out there.
+
+**Which car should you buy?** The straightforward way in, and what the home page leads with. Eight plain questions, all skippable, while the cars that no longer fit switch off. It ends in a shortlist of five, with why each fits, what to check, and how the cars already in mind compare.
+
+**Which car are you?** The fun one, made to be shared.
 
 1. **Quiz.** Ten questions, about two minutes, no account.
 2. **Result.** A vanity license plate, your car, a wildcard, and the car you should never own. Made to be shared.
@@ -27,7 +31,8 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 | --- | --- |
 | `data/cars.psv` | One line per car. Edit this, then run `npm run data`. |
 | `data/best-sellers.psv` | What counts as "already on everyone's list" |
-| `src/lib/quiz.ts` | Questions, and what each answer means |
+| `src/lib/finder.ts` | The straightforward questions, the shortlist and its reasons |
+| `src/lib/quiz.ts` | The fun quiz: questions, and what each answer means |
 | `src/lib/match.ts` | Limits, scoring, wildcard, never-own and blind spots |
 | `src/lib/refine.ts` | Turns typed words into limits. Runs in the browser, no AI bill |
 | `src/lib/costs.ts` | Five-year ownership costs, their published averages and sources |
@@ -54,6 +59,6 @@ Left out on purpose: exotics, cargo vans, brands leaving the US, and models with
 
 ## Measuring
 
-`track()` in `src/lib/site.ts` reports quiz starts, finishes, shares, lot views and dealer clicks to Plausible if its script is on the page. It is off until one is added.
+`track()` in `src/lib/site.ts` reports starts, finishes and shares for each quiz, lot views and dealer clicks to Plausible if its script is on the page. It is off until one is added.
 
 The `supabase/` folder is from the first version. The site no longer uses it.

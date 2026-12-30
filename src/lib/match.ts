@@ -1,6 +1,6 @@
 import {
   CARS, CLASS_ONE, POWER_NAME, electricOnly, has, money, nameOf, pumpable, withDelivery,
-  type Car, type CarClass,
+  type Car, type CarClass, type Power,
 } from "./cars.ts";
 import { QUESTIONS, type Answers } from "./quiz.ts";
 
@@ -19,16 +19,20 @@ export interface Need {
   notClasses: CarClass[];
   notMakes: string[];
   easyEntry: boolean;
+  /** Fuel types someone named one by one, unlike the looser `fuel` above. */
+  powers: Power[] | null;
 }
 export interface Profile {
   weights: Weights;
   need: Need;
+  /** Crash ratings matter to this person. */
+  safe?: boolean;
 }
 
-const zero = (): Weights => Object.fromEntries(TRAITS.map((t) => [t, 0])) as Weights;
+export const zero = (): Weights => Object.fromEntries(TRAITS.map((t) => [t, 0])) as Weights;
 export const openNeed = (): Need => ({
   budget: Infinity, seats: 1, plug: true, fuel: "any", awd: "no",
-  onlyClasses: null, notClasses: [], notMakes: [], easyEntry: false,
+  onlyClasses: null, notClasses: [], notMakes: [], easyEntry: false, powers: null,
 });
 
 export function profileFrom(answers: Answers): Profile {
@@ -75,6 +79,7 @@ export function ruledOut(c: Car, n: Need): string[] {
   if (!n.plug && electricOnly(c)) out.push("Electric only, and you have nowhere to plug in at home");
   if (n.fuel === "electric" && n.plug && !has(c, "e")) out.push("Still needs a gas station");
   if (n.fuel === "gas" && !pumpable(c)) out.push("Skips the gas station, and you like the snacks");
+  if (n.powers && !n.powers.some((x) => has(c, x))) out.push(`Only sold as ${c.powers.map((x) => POWER_NAME[x]).join(" or ")}`);
   if (has(c, "f") && !has(c, "g")) out.push("Runs on hydrogen, which is barely sold anywhere");
   if (n.awd === "must" && c.drive === "n") out.push("No all-wheel drive");
   if (n.onlyClasses && !n.onlyClasses.includes(c.cls)) out.push(`It is a ${CLASS_ONE[c.cls]}`);
@@ -100,8 +105,12 @@ export function score(c: Car, p: Profile): number {
   // A seat you never use is weight you pay for.
   if (p.need.seats <= 5 && c.seats >= 7) s -= p.weights.space < 5 ? 0.16 : 0.06;
   // Coupes and two-seaters should be asked for, not landed on.
-  if (c.cls === "sport" && p.weights.sport < 4) s -= 0.12;
-  if (c.cls === "truck" && p.weights.haul < 2 && p.weights.rugged < 4) s -= 0.12;
+  const asked = p.need.onlyClasses?.includes(c.cls);
+  if (!asked && c.cls === "sport" && p.weights.sport < 4) s -= 0.12;
+  if (!asked && c.cls === "truck" && p.weights.haul < 2 && p.weights.rugged < 4) s -= 0.12;
+  // The listed price is for another version, so this one may cost more than it looks.
+  if (p.need.powers && !p.need.powers.includes(c.powers[0])) s -= 0.03;
+  if (p.safe) s += c.stars === 5 ? 0.06 : c.stars === 4 ? 0.02 : c.stars ? -0.05 : 0;
   // Spending far below what you allowed is fine, but the nicest car you can afford usually isn't the cheapest.
   if (Number.isFinite(p.need.budget)) s -= 0.05 * Math.max(0, 0.55 - withDelivery(c) / p.need.budget) * (p.weights.thrift < 4 ? 1 : 0);
   return Math.round(Math.max(0, Math.min(1, s)) * 1000) / 10;
@@ -111,7 +120,7 @@ export interface Ranked { car: Car; score: number; out: string[] }
 export interface Result {
   profile: Profile;
   /** What had to give for anything to fit, in the order it was dropped. */
-  relaxed: ("fuel" | "awd" | "plug" | "budget")[];
+  relaxed: ("fuel" | "powers" | "awd" | "plug" | "classes" | "budget")[];
   all: Ranked[];
   fits: Ranked[];
   best: Ranked | null;
@@ -133,8 +142,10 @@ export function rank(asked: Profile, mineId?: string | null): Result {
   const relaxed: Result["relaxed"] = [];
   const give: [Result["relaxed"][number], (n: Need) => Need | null][] = [
     ["fuel", (n) => (n.fuel === "electric" || n.fuel === "gas" ? { ...n, fuel: "any" } : null)],
+    ["powers", (n) => (n.powers ? { ...n, powers: null } : null)],
     ["awd", (n) => (n.awd === "must" ? { ...n, awd: "nice" } : null)],
     ["plug", (n) => (n.plug ? null : { ...n, plug: true })],
+    ["classes", (n) => (n.onlyClasses ? { ...n, onlyClasses: null } : null)],
     // Money goes last, and only as far as the cheapest car that seats everyone.
     ["budget", (n) => {
       const enough = CARS.filter((c) => !ruledOut(c, { ...n, budget: Infinity }).length).map(withDelivery);
@@ -187,7 +198,7 @@ const TRAIT_WHY: Record<Trait, string> = {
   thrift: "it is cheap to buy and run",
   space: "it swallows people and their stuff",
   compact: "it fits where others give up",
-  green: "it uses little or no gas",
+  green: "it goes easier on gas than most",
   haul: "it carries what other cars refuse to",
 };
 const TRAIT_MISS: Record<Trait, string> = {
