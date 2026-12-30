@@ -1,0 +1,126 @@
+# id|owner complaints per car sold, 100 is the average car of the same age|first model year|last model year|complaints counted|named most often|what the figure covers, if wider than this car
+# From The Lemon Index, lemonindex.com, CC BY 4.0, pooled by scripts/import-complaints.mjs. Based on complaints owners filed with NHTSA.
+hyundai-venue|80|2021|2024|93|electrical problems|
+chevrolet-trax|57|2021|2025|292|electrical problems|
+hyundai-elantra|84|2021|2025|528|electrical problems|
+nissan-sentra|44|2021|2025|260|steering|
+toyota-corolla|31|2021|2025|356||
+chevrolet-trailblazer|64|2021|2025|323|electrical problems|
+volkswagen-jetta|73|2021|2025|203|brakes|
+mazda-mazda3|59|2021|2025|96|airbags|
+kia-seltos|97|2021|2025|318|the engine|
+honda-civic|148|2021|2025|1566|steering|
+hyundai-kona|79|2021|2025|302|electrical problems|
+mini-cooper|29|2021|2023|21||
+toyota-corolla-cross|95|2022|2025|290|the engine|
+mazda-cx-30|61|2021|2025|203|the engine|
+honda-hr-v|145|2021|2025|935|windshield and wipers|
+buick-encore-gx|44|2021|2025|127|electrical problems|
+subaru-crosstrek|41|2021|2025|314|windshield and wipers|
+chevrolet-bolt|396|2021|2023|238|electrical problems|
+hyundai-sonata|126|2021|2025|376|the engine|
+kia-k5|107|2021|2025|374|the fuel system|
+nissan-altima|23|2021|2025|139|automatic emergency braking|
+ford-maverick|269|2022|2025|1152|the transmission|
+honda-accord|101|2021|2025|885|automatic emergency braking|
+toyota-prius|38|2021|2025|87|electrical problems|
+hyundai-tucson|131|2021|2025|1222|automatic emergency braking|
+nissan-rogue|120|2021|2025|1466|the engine|
+chevrolet-equinox|56|2021|2025|598|electrical problems|
+toyota-camry|29|2021|2025|432||
+kia-niro|115|2021|2025|171|electrical problems|
+mazda-cx-50|75|2023|2025|161|brakes|
+jeep-compass|81|2021|2025|375|electrical problems|
+mazda-cx-5|39|2021|2025|290|the engine|
+mitsubishi-outlander|127|2022|2025|289|the body|
+subaru-forester|59|2021|2025|442|windshield and wipers|
+hyundai-santa-cruz|217|2022|2025|313|the transmission|
+gmc-terrain|42|2021|2025|158|the fuel system|
+volkswagen-tiguan|105|2021|2025|450|the engine|
+honda-cr-v|110|2021|2025|1864|steering|
+ford-bronco-sport|171|2021|2025|979|electrical problems|
+toyota-rav4|47|2021|2025|981|electrical problems|
+nissan-frontier|64|2021|2025|213|electrical problems|
+toyota-tacoma|36|2021|2025|417|the transmission|
+kia-sorento|152|2021|2025|654|the transmission|
+subaru-outback|133|2021|2024|887|windshield and wipers|
+ford-mustang|76|2021|2025|180|electrical problems|
+chevrolet-colorado|84|2021|2025|363|automatic emergency braking|
+ford-ranger|84|2021|2025|251|the transmission|
+chevrolet-blazer|65|2021|2025|201|brakes|
+hyundai-santa-fe|169|2021|2025|1023|the transmission|
+jeep-wrangler|278|2021|2025|2383|electrical problems|
+ford-f-150|101|2010|2022|10459||all F-Series pickups
+volkswagen-atlas-cross-sport|194|2021|2025|338|electrical problems|
+chevrolet-silverado-1500|74|2021|2025|1964|the engine|all Silverado pickups
+ford-explorer|68|2021|2025|677|the transmission|
+kia-telluride|194|2021|2025|1030|windshield and wipers|
+gmc-sierra-1500|139|2021|2025|1905|the engine|all Sierra pickups
+mazda-cx-90|508|2024|2025|544|steering|
+jeep-grand-cherokee|149|2021|2025|1720|electrical problems|
+hyundai-palisade|321|2021|2025|1509|brakes|
+gmc-canyon|213|2021|2025|300|lights|
+honda-prologue|1997|2024|2025|1041|steering|
+nissan-pathfinder|108|2022|2025|363|brakes|
+honda-ridgeline|208|2021|2025|467|lights|
+subaru-ascent|80|2021|2025|233|windshield and wipers|
+ford-bronco|158|2021|2025|772|windshield and wipers|
+buick-envision|43|2021|2025|87|electrical problems|
+chrysler-pacifica|158|2021|2025|849|the engine|
+volkswagen-atlas|226|2021|2025|1130|electrical problems|
+chevrolet-traverse|93|2021|2025|529|brakes|
+honda-pilot|130|2021|2025|788|automatic emergency braking|
+toyota-grand-highlander|184|2024|2025|342|the transmission|
+toyota-tundra|216|2021|2025|1279|the engine|
+honda-odyssey|231|2021|2025|820|electrical problems|
+toyota-4runner|27|2021|2025|161|brakes|
+dodge-durango|60|2021|2025|190|lights|
+jeep-gladiator|116|2021|2025|399|steering|
+nissan-murano|28|2021|2025|44||
+lexus-nx|39|2021|2025|124|electrical problems|
+audi-q3|31|2021|2025|33||
+gmc-acadia|101|2021|2025|291|brakes|
+cadillac-xt5|36|2021|2025|48|the transmission|
+acura-rdx|77|2021|2025|157|brakes|
+ford-f-250-super-duty|101|2010|2022|10459||all F-Series pickups
+lexus-is|19|2022|2023|10||
+chevrolet-silverado-hd|74|2021|2025|1964|the engine|all Silverado pickups
+toyota-highlander|71|2021|2025|641|brakes|
+ram-2500|101|2021|2025|2292|electrical problems|all Ram pickups
+buick-enclave|52|2021|2025|91|brakes|
+lincoln-corsair|105|2021|2025|133|electrical problems|
+lexus-es|27|2021|2025|57|airbags|
+gmc-sierra-hd|139|2021|2025|1905|the engine|all Sierra pickups
+genesis-gv70|193|2022|2024|172|the transmission|
+acura-mdx|100|2022|2025|271|electrical problems|
+infiniti-qx60|82|2022|2025|87|electrical problems|
+audi-q5|96|2021|2025|224|automatic emergency braking|
+lexus-rx|41|2021|2025|223|electrical problems|
+lincoln-nautilus|93|2023|2025|75|automatic emergency braking|
+toyota-land-cruiser|143|2024|2025|74|brakes|
+lincoln-aviator|104|2021|2025|91|electrical problems|
+ram-1500|101|2021|2025|2292|electrical problems|all Ram pickups
+land-rover-defender|225|2023|2025|149|electrical problems|
+chevrolet-tahoe|128|2021|2025|676|the engine|
+ford-expedition|107|2021|2025|391|electrical problems|
+chevrolet-suburban|147|2021|2025|366|the engine|
+porsche-macan|16|2021|2023|14||
+lexus-gx|45|2023|2025|39||
+bmw-x1|180|2023|2025|117|brakes|
+bmw-x3|59|2021|2025|202|electrical problems|
+bmw-x5|95|2022|2025|287|stability control|
+bmw-3-series|15|2021|2025|55|the engine|
+bmw-5-series|51|2021|2025|59|brakes|
+mercedes-benz-glc|79|2021|2023|150|electrical problems|
+mercedes-benz-gle|67|2021|2023|129|the engine|
+mercedes-benz-gls|72|2021|2025|84|electrical problems|
+toyota-sequoia|135|2023|2025|87|the body|
+audi-q7|35|2023|2024|19||
+gmc-yukon|143|2021|2025|595|the engine|
+chevrolet-corvette|52|2021|2025|84|the transmission|
+cadillac-escalade|226|2021|2025|461|the engine|
+tesla-model-3|238|2021|2024|1953|automatic emergency braking|
+tesla-model-y|223|2021|2025|3275|automatic emergency braking|
+volvo-xc40|132|2021|2025|127|electrical problems|
+volvo-xc60|107|2021|2025|205|electrical problems|
+volvo-xc90|79|2021|2025|147|electrical problems|

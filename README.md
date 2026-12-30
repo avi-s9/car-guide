@@ -31,6 +31,7 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 | --- | --- |
 | `data/cars.psv` | One line per car. Edit this, then run `npm run data`. |
 | `data/best-sellers.psv` | What counts as "already on everyone's list" |
+| `data/complaints.psv` | Owner complaints per car sold. Made by `scripts/import-complaints.mjs`, do not edit by hand |
 | `src/lib/finder.ts` | The straightforward questions, the shortlist and its reasons |
 | `src/lib/quiz.ts` | The fun quiz: questions, and what each answer means |
 | `src/lib/match.ts` | Limits, scoring, wildcard, never-own and blind spots |
@@ -52,6 +53,8 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 Most starting prices are from [CarWhere Research](https://www.carwhere.com/research/studies/cheapest-new-cars) (CC BY 4.0, prices to 13 November 2026). BMW, Mercedes-Benz, Volvo, Tesla, Rivian, Lucid, Maserati and FIAT come from the pages listed in `src/lib/cars.ts`.
 
 Crash ratings are NHTSA overall stars for the exact model year (`data/safety.psv`). `data/economy.psv` holds official mileage and range, and its header explains the columns. Two columns are the best version, for show. The priced-version columns are what running costs use. FuelEconomy.gov has been down since mid-December 2026, so electric cars use the EPA figures on [ENERGY STAR](https://www.energystar.gov/products/ev_chargers/electric-vehicles-and-hybrids/results), and gas cars and hybrids use the [Government of Canada ratings](https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64) (Open Government Licence - Canada), converted from litres per 100 km because their "mpg" column is in imperial gallons. The last column names the exact rated version. Cars without them fall back to an average for their kind, and the page says so.
+
+Owner complaints are from [The Lemon Index](https://lemonindex.com/data/) (CC BY 4.0), which divides complaints filed with NHTSA by cars sold. `scripts/import-complaints.mjs` pools model years 2021 to 2025 into `data/complaints.psv`, and leaves out cars that sold too few to judge. `scripts/complaint-names.json` matches names, and blocks cars that only share a name with an older one, or whose counts another tally of the same NHTSA records ([DriveClue](https://github.com/driveclue-data/open-data)) puts more than 20% apart. Ford F-Series has no yearly score, so it uses model years 2010 to 2022. Complaints are a clue to reliability, not a measure of it: anyone can file, NHTSA does not confirm each one, and some owners file more than others. So the site calls them owner complaints, never a reliability score, and lets them nudge a ranking only when someone asks. Consumer Reports, iSeeCars and Dashboard Light do not allow free reuse of their ratings.
 
 Ownership costs use averages from AAA (fuel, insurance, upkeep, taxes, interest), iSeeCars (lost value) and EIA (gas and electricity prices), all in `src/lib/costs.ts`. CarWhere also publishes depreciation by model, but only its studies marked CC BY may be reused, and that one is not.
 

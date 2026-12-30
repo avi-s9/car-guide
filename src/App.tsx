@@ -97,7 +97,7 @@ export default function App() {
       </header>
       {view.at === "home" && <Home find={find} play={start} />}
       {view.at === "find" && <Finder start={draft.found} at={draft.step} editing={draft.editing}
-        onDone={(f) => { track("finder_finish"); const p = finderProfile(f); saveMatters(mattersFrom(p.weights, p.safe), true); showList(f); }}
+        onDone={(f) => { track("finder_finish"); const p = finderProfile(f); saveMatters(mattersFrom(p.weights, p.safe, p.calm), true); showList(f); }}
         onQuit={() => { if (draft.editing) showList(draft.found); else location.hash = "home"; }} />}
       {view.at === "list" && <Shortlist key={location.hash} found={view.found} onChange={showList} onRestart={find}
         onEdit={(step) => { setDraft({ found: view.found, step, editing: true }); location.hash = "find"; }} />}
@@ -105,7 +105,7 @@ export default function App() {
       {view.at === "result" && <Results key={location.hash} {...view} onRestart={start} />}
       {view.at === "compare" && <Compare key={location.hash} start={view.cars} />}
       <footer>
-        <p><strong>Where this comes from.</strong> Starting prices come from makers' price lists, mostly as collected by <a href="https://www.carwhere.com/research/studies/cheapest-new-cars" target="_blank" rel="noreferrer">CarWhere Research</a> (CC BY 4.0, prices to November 2026), and each car names its own source. Crash ratings are from NHTSA. Prices change, so check before you go.</p>
+        <p><strong>Where this comes from.</strong> Starting prices come from makers' price lists, mostly as collected by <a href="https://www.carwhere.com/research/studies/cheapest-new-cars" target="_blank" rel="noreferrer">CarWhere Research</a> (CC BY 4.0, prices to November 2026), and each car names its own source. Crash ratings are from NHTSA. Owner complaints are from <a href="https://lemonindex.com/" target="_blank" rel="noreferrer">The Lemon Index</a> (CC BY 4.0). Prices change, so check before you go.</p>
         <p><strong>What is just us.</strong> The jokes, and how sporty, comfortable, rugged, roomy or unusual we think each car is. Nobody pays to be on the lot or to be lit up. Exotics, cargo vans, brands leaving the US and models with no published price are not here.</p>
       </footer>
       {(view.at === "home" || view.at === "result" || view.at === "list") && <CompareBar />}

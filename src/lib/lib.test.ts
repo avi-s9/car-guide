@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CARS, byId, withDelivery } from "./cars.ts";
+import { CARS, byId, gripeWords, withDelivery } from "./cars.ts";
 import { QUESTIONS, decodeAnswers, encodeAnswers } from "./quiz.ts";
 import { neverWhy, profileFrom, rank, ruledOut, versus, whyNo, whyYes } from "./match.ts";
 import { ASKS, blank, changes, finderHash, finderProfile, fitting, readFinder, reasons, shortlist, type Found } from "./finder.ts";
@@ -193,4 +193,29 @@ test("quiz answers become priorities, and shading ignores near ties", () => {
   assert.deepEqual(shades([100, 200, null], true, (m) => m * 0.4), [1, -1, 0]);
   assert.ok(shades([30, 41, 126], true, (m) => m * 0.4)[1] < 0.3, "one expensive car does not hide the gap between the others");
   assert.ok(shades([100, 102], true, (m) => m * 0.4).every((n) => Math.abs(n) < 0.15));
+});
+
+test("owner complaints: honest words, a nudge and never a limit", () => {
+  const have = CARS.filter((c) => c.gripes);
+  assert.ok(have.length > 110);
+  for (const c of have) assert.ok(gripeWords(c.gripes!) && !/undefined|NaN/.test(gripeWords(c.gripes!)), c.id);
+  // Same name, different car: the old one's record must not follow it.
+  for (const id of ["dodge-charger", "jeep-cherokee", "toyota-c-hr", "kia-k4", "kia-sportage"]) assert.equal(byId.get(id)!.gripes, null, id);
+  assert.equal(byId.get("ford-f-150")!.gripes!.covers, "all F-Series pickups");
+
+  const calm = answer({ matters: [7] }), any = answer({});
+  assert.equal(fitting(calm).size, fitting(any).size);
+  assert.deepEqual(readFinder(finderHash(calm)), calm);
+  const mean = (f: Found) => { const g = shortlist(f).picks.flatMap((r) => r.car.gripes?.index ?? []); return g.reduce((a, b) => a + b, 0) / g.length; };
+  assert.ok(mean(calm) < 80, String(mean(calm)));
+  const { check } = reasons(byId.get("honda-prologue")!, finderProfile(calm));
+  assert.ok(check.some((x) => x.startsWith("Owner complaints: about 20 times the average, most often about steering")), check.join("; "));
+});
+
+test("owner complaints lead the comparison only when picked and clearly apart", () => {
+  const say = (ids: string[]) => headline(lineup(...ids), ["owners"])!;
+  assert.match(say(["toyota-camry", "honda-accord"]).head, /^For fewer owner complaints, it is the Toyota Camry$/);
+  assert.match(say(["toyota-camry", "toyota-corolla"]).head, /little between them/);
+  assert.match(say(["toyota-camry", "honda-accord", "kia-k4"]).say, /no complaint record for the K4/);
+  assert.deepEqual(mattersFrom(zeroed, false, true), ["owners"]);
 });

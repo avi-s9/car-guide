@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { CARS, CLASS_ONE, ECO_SOURCES, POWER_NAME, byId, dealerUrl, money, nameOf, withDelivery, type Car } from "../lib/cars";
+import { CARS, CLASS_ONE, COMPLAINT_SOURCE, ECO_SOURCES, POWER_NAME, byId, dealerUrl, gripeWords, gripeYears, money, nameOf, withDelivery, type Car } from "../lib/cars";
 import { MOST, compareHash } from "../lib/compare";
 import { COST_KEYS, COST_NAME, COST_SOURCES, USUAL, YEARS, costsOf, lossRate, type Assumptions, type CostKey } from "../lib/costs";
 import { traitsOf } from "../lib/match";
@@ -112,6 +112,9 @@ export function Compare({ start }: { start: Car[] }) {
   };
   const mark = (v: (number | null)[], low = false) => winners(v, low);
   const price = mark(cars.map(withDelivery), true), stars = mark(cars.map((c) => c.stars));
+  const grumbles = cars.map((c) => c.gripes?.index ?? null);
+  // Same words, same standing: no winner between two cars that read alike.
+  const fewest = mark(grumbles, true).map((w, i) => w && cars.every((c, j) => j === i || gripeWords(c.gripes!) !== gripeWords(cars[i].gripes!)));
 
   return (
     <main className="cmp">
@@ -192,6 +195,8 @@ export function Compare({ start }: { start: Car[] }) {
           <Row name="Runs on" hint="Costs above are for the first one">{cars.map((c) => <Cell key={c.id}>{c.powers.map((p) => POWER_NAME[p]).join(", ")}</Cell>)}</Row>
           <Row name="Drive">{cars.map((c) => <Cell key={c.id}>{DRIVE[c.drive]}</Cell>)}</Row>
           <Row name="Crash rating" hint="NHTSA overall" yours={picked.includes("safety")}>{cars.map((c, i) => <Cell key={c.id} best={stars[i]} shade={high(cars.map((x) => x.stars))[i]}>{c.stars ? `${c.stars} of 5 stars` : "Not rated"}</Cell>)}</Row>
+          <Row name="Owner complaints" hint="Per car sold, past models" yours={picked.includes("owners")}>{cars.map((c, i) => <Cell key={c.id} best={fewest[i]} shade={shades(grumbles, true, (min) => min)[i]}
+            note={c.gripes && <>{c.gripes.about && `Top issue: ${c.gripes.about}. `}{gripeYears(c.gripes)}</>}>{c.gripes ? gripeWords(c.gripes) : "No count we trust"}</Cell>)}</Row>
           {(["room", "comfort", "fun", "rough", "haul"] as const).map((m) => {
             const v = cars.map((c) => Math.round(traitsOf(c)[MATTER[m].trait!]));
             const win = mark(v), shade = high(v);
@@ -220,6 +225,7 @@ export function Compare({ start }: { start: Car[] }) {
             <li><strong>Lost value</strong> uses averages for each kind of car from the <Src s={COST_SOURCES.resale} />, based on what five-year-old cars are listed for. Single models can do much better or worse, luxury cars usually do worse, and a trade-in pays less.</li>
             <li><strong>Fuel</strong> {costs.every((c) => c.ownFuel) ? "uses each car's official rating" : <>uses the car's official rating where we have it, and otherwise what <Src s={COST_SOURCES.aaa} /> found for that kind of car</>}. Ratings are <Src s={ECO_SOURCES.u} />, and <Src s={ECO_SOURCES.c} /> for gas cars and hybrids, because the EPA's own mileage site is down. Where only the all-wheel-drive version is rated, the two-wheel-drive one you see priced usually costs a little less to fuel. Gas starts at the national average (<Src s={COST_SOURCES.gas} />) and so does electricity (<Src s={COST_SOURCES.power} />). Public fast charging costs more than charging at home.</li>
             <li><strong>Insurance, upkeep, taxes and interest</strong> are averages from <Src s={COST_SOURCES.aaa} />. It has no group for sports cars or minivans, so those borrow from sedans and larger SUVs. Your age, record and state can change insurance a lot, so get a quote.</li>
+            <li><strong>Owner complaints</strong> come from <Src s={COMPLAINT_SOURCE} /> (<a href={COMPLAINT_SOURCE.license} target="_blank" rel="noreferrer">CC BY 4.0</a>), which divides complaints filed with NHTSA by cars sold. We pooled the model years shown and rounded to plain words. Anyone can file one and NHTSA does not confirm each one, so a cracked windshield counts as much as a failed engine. A redesigned car may do better or worse. For repair surveys, see <a href="https://www.consumerreports.org/cars/" target="_blank" rel="noreferrer">Consumer Reports</a> (needs a subscription) or <a href="https://www.jdpower.com/cars" target="_blank" rel="noreferrer">J.D. Power</a>.</li>
           </ul>
         </div>}
       </section>
