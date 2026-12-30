@@ -43,7 +43,7 @@ const usd = (n: number) => "$" + n.toLocaleString("en-US");
 const monthly = (n: number) => usd(Math.round(n / (YEARS * 12) / 5) * 5);
 
 /** How well a car does on one thing, 0 to 5. Null when we do not know. */
-function mark(m: Matter, e: Entry, all: Entry[]): number | null {
+export function mark(m: Matter, e: Entry, all: Entry[]): number | null {
   if (m === "safety") return e.car.stars;
   if (m === "owners") {
     const mine = e.car.gripes?.index;
@@ -60,7 +60,7 @@ function mark(m: Matter, e: Entry, all: Entry[]): number | null {
 }
 /** Costs are averages, so a gap under 5% is not a win. Our own scores need half a point.
  *  Owners choose whether to complain, so that needs a gap of a quarter. */
-const CLEAR = (m: Matter) => (m === "owners" ? 1 : m === "cost" || m === "fuel" ? 0.24 : 0.5);
+export const CLEAR = (m: Matter) => (m === "owners" ? 1 : m === "cost" || m === "fuel" ? 0.24 : 0.5);
 
 /** The one car clearly ahead on something, if there is one and every car has a figure. */
 function leader(m: Matter, all: Entry[]): Entry | null {

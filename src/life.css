@@ -1,0 +1,82 @@
+/* Life simulator: a drive through the years, seen from above like the lot */
+.lifeband { background: #ffd98a; padding: clamp(28px, 4vw, 44px) max(4vw, 16px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px 48px; }
+.lifeband h2 { font-size: clamp(26px, 3.4vw, 38px); } .lifeband p { margin-top: 8px; max-width: 60ch; }
+.or-live { margin-top: 14px !important; } .or-live a { font-weight: 700; }
+@media (max-width: 560px) { .top nav .wide { display: none; } }
+
+.life-top { background: linear-gradient(#6fb7e3, #a9d2e6); padding: 84px max(4vw, 16px) 22px; }
+.life-top > * { max-width: 1100px; margin-inline: auto; }
+.life-top h1 { font-size: clamp(32px, 5vw, 54px); } .life-top > p { margin-top: 10px; font-size: clamp(17px, 1.8vw, 20px); text-wrap: pretty; }
+.garage { list-style: none; padding: 0; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.garage li { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 4px 3px 14px; border-radius: 8px; background: #fff; font-weight: 700; }
+.garage .yours2 { background: #7e3a26; color: #fff; padding-right: 14px; } .garage .go { background: none; padding-left: 6px; }
+.garage button { width: 40px; height: 40px; padding: 11px; border: 0; background: none; } .garage svg { display: block; width: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.garage a { min-height: 44px; display: flex; align-items: center; }
+
+.drive { background: var(--tar); color: var(--paint); }
+.drive :focus-visible { outline-color: #fff; }
+.scene { position: relative; overflow: hidden; }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gantry2 { position: absolute; z-index: 3; top: 12px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+.gantry2 p { background: var(--sign); color: #fff; border-radius: 10px; padding: 12px 20px 9px; font-weight: 800; font-size: clamp(19px, 2.4vw, 28px); line-height: 1.12; text-align: center; box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px #fff, 0 5px 0 rgb(20 40 50 / .3); max-width: 780px; text-wrap: balance; }
+.gantry2.lit p { animation: drop .4s cubic-bezier(.3, 1.5, .5, 1); } .gantry2 small { font-size: 16px; font-weight: 700; color: #ffd35a; margin-right: 6px; }
+.gantry2 .calm { font-size: 17px; padding: 9px 16px 6px; }
+@keyframes drop { from { transform: translateY(-110%); } }
+.track { position: absolute; left: 0; right: 0; }
+.tag { position: absolute; z-index: 2; left: 12px; top: 7px; display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 16px; line-height: 1.2; white-space: nowrap; } .tag b { font-weight: 800; }
+.tag > span:nth-child(2) { font-variant-numeric: tabular-nums; color: var(--yellow); }
+.marks { display: inline-flex; gap: 4px; }
+.mark { width: 18px; height: 18px; flex: none; } .mark circle { fill: #8fd3bd; } .mark.m1 circle { fill: #f3e3b0; } .mark.m0 circle { fill: #f5934f; }
+.mark path { fill: none; stroke: #1b1b18; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mover { position: absolute; left: 0; top: 30px; width: 84px; height: 48px; will-change: transform; }
+.mover .carshape { position: absolute; width: 44px; left: 20px; top: -23px; transform: rotate(90deg); }
+.mover.going .carshape { animation: hum .28s ease-in-out infinite alternate; }
+@keyframes hum { to { transform: rotate(90deg) translateX(1.2px); } }
+.hazard::before, .hazard::after { content: ""; position: absolute; width: 11px; height: 9px; border-radius: 3px; background: #ff9d1f; box-shadow: 0 0 12px 5px rgb(255 157 31 / .7); animation: blink .8s steps(1) infinite; }
+.hazard::before { left: 2px; top: 5px; } .hazard::after { left: 2px; bottom: 5px; }
+@keyframes blink { 50% { opacity: .1; } }
+.bubble { position: absolute; z-index: 1; top: 31px; min-height: 44px; display: flex; align-items: center; width: max-content; padding: 7px 14px 4px; border-radius: 12px; background: #fff; color: var(--ink); font-weight: 700; font-size: 17px; line-height: 1.15; animation: pop .3s cubic-bezier(.3, 1.6, .5, 1); }
+.bubble::before { content: ""; position: absolute; left: -7px; top: 15px; border: 7px solid transparent; border-right-color: #fff; border-left: 0; }
+.bubble.left::before { left: auto; right: -7px; border: 7px solid transparent; border-left-color: #fff; border-right: 0; }
+.bubble.b0 { background: #ffc48f; } .bubble.b0::before { border-right-color: #ffc48f; } .bubble.b0.left::before { border-right-color: transparent; border-left-color: #ffc48f; }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+
+.wheel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 14px max(4vw, 16px); }
+.wheel .yellow { min-width: 168px; }
+.scrub { position: relative; } .scrub :focus-visible { outline-offset: -1px; } .scrub input { padding: 0; min-height: 32px; border: 0; background: none; accent-color: var(--yellow); display: block; margin: 0; }
+.posts2 { position: relative; height: 12px; margin: 0 8px; } .posts2 i { position: absolute; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: none; box-shadow: inset 0 0 0 2px var(--yellow); } .posts2 .past { background: var(--yellow); }
+.years { display: flex; font-size: 15px; font-weight: 700; line-height: 1.2; } .years span { flex: 1; text-align: center; }
+
+.events { background: var(--sign); color: #fff; padding: 28px max(4vw, 16px) 32px; } .events > * { max-width: 1100px; margin-inline: auto; } .events :focus-visible { outline-color: #fff; }
+.events-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; } .events h2 { font-size: clamp(26px, 3.4vw, 38px); }
+.signs { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.eventsign { border-radius: 10px; background: var(--sign-deep); display: flex; flex-direction: column; }
+.eventsign button { flex: 1; border: 0; background: none; text-align: left; padding: 13px 16px 10px; min-height: 64px; border-radius: 10px; } .eventsign b { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; } .eventsign small { display: block; font-size: 15px; line-height: 1.3; margin-top: 3px; }
+@media (hover: hover) { .eventsign:not(.on):hover { background: #00432f; } }
+.eventsign.on { background: var(--yellow); color: #1b1b18; }
+.eventsign label { display: flex; align-items: center; gap: 10px; padding: 0 16px 12px; font-weight: 700; } .eventsign select { flex: 1; }
+.life select { font: inherit; font-weight: 700; min-height: 44px; padding: 7px 10px 4px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); max-width: 100%; }
+
+.ending h2 { font-size: clamp(28px, 4.2vw, 46px); } .ending > p { margin-top: 12px; font-size: clamp(17px, 1.8vw, 20px); max-width: 68ch; text-wrap: pretty; }
+.life .cmp-cars h3 { font-size: 16px; font-weight: 600; }
+.coped { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; }
+.whose { display: none; }
+.garage-set { border-top: 2px solid var(--ink); padding-top: 28px; display: grid; gap: 24px; } .garage-set > h2 { font-size: clamp(26px, 3.2vw, 36px); } .garage-set h3 { font-size: 22px; }
+.drop { margin: 10px 8px 0 0; } .mineadd p { margin: 8px 0 14px; }
+.mineform { background: #fff; border-radius: 12px; padding: 18px 20px; } .mine-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.fields, .life-set { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: end; } .fields + .fields { margin-top: 14px; }
+.fields label, .life-set label { font-weight: 700; } .fields select, .life-set select { display: block; margin-top: 6px; }
+.fields .cmp-num input { width: 104px; min-height: 44px; } .mineform .fine { font-size: 15px; margin-top: 14px; }
+.tick, .life-set .cmp-loan { display: flex; align-items: center; gap: 10px; min-height: 48px; } .tick input, .life-set .cmp-loan input { width: 24px; height: 24px; min-height: 24px; margin: 0; accent-color: var(--sign); }
+.life-set select { min-height: 48px; }
+.life-set .cmp-miles { flex: 1 1 260px; }
+@media (max-width: 760px) {
+  .life-top { padding-bottom: 16px; }
+  .wheel { grid-template-columns: 1fr 1fr; gap: 12px; } .scrub { grid-column: 1 / -1; grid-row: 1; } .wheel .yellow { min-width: 0; }
+  .bubble { font-size: 15px; padding-inline: 10px; } .tag { font-size: 15px; }
+  /* Four thin columns of sentences are unreadable, so each car gets its own line */
+  .lived { grid-template-columns: 1fr; } .whose { display: inline; } .lived .coped > span { font-weight: 600; }
+  .life .lived [role=cell] small { font-size: 15px; } .life .lived [role=cell] { justify-self: stretch; }
+  .signs { grid-template-columns: 1fr 1fr; } .eventsign button { padding-inline: 12px; } .eventsign b { font-size: 17px; } .eventsign label { padding-inline: 12px; } .eventsign label span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mover .carshape, .gantry2 p, .bubble, .hazard::before, .hazard::after { animation: none !important; } }

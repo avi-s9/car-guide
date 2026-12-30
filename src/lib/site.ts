@@ -21,7 +21,7 @@ export const listUrl = (hash: string) => (BASE || `${location.origin}/`) + hash;
 /** A comparison has no page of its own, so its link is just the site and the cars. */
 export const compareUrl = (hash: string) => (BASE || location.origin + "/") + hash;
 
-type Event = "finder_start" | "finder_finish" | "list_share" | "quiz_start" | "quiz_finish" | "share" | "map_view" | "car_open" | "refine" | "dealer_click" | "compare_open" | "compare_add";
+type Event = "finder_start" | "finder_finish" | "list_share" | "quiz_start" | "quiz_finish" | "share" | "map_view" | "car_open" | "refine" | "dealer_click" | "compare_open" | "compare_add" | "life_open" | "life_play" | "life_event" | "life_own" | "life_share";
 declare global {
   interface Window { plausible?: (e: string, o?: { props: Record<string, string> }) => void }
 }

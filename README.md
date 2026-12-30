@@ -12,6 +12,8 @@ Helps people work out which car to buy, by checking what they need against nearl
 
 4. **Side by side.** Two to four cars at `#compare-<id>,<id>`, with what each costs over five years. People can change miles, gas and power prices, the loan, and what each car will be worth.
 
+5. **Life simulator.** Up to three new cars, plus the one someone owns, driven through three to eight years at `#life`. Twelve events (a baby, snowy winters, a longer commute) change what each car costs and how well it copes. It can say "keep the car you have". Everything in it travels in the link.
+
 ## Run it
 
 ```bash
@@ -37,6 +39,10 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 | `src/lib/match.ts` | Limits, scoring, wildcard, never-own and blind spots |
 | `src/lib/refine.ts` | Turns typed words into limits. Runs in the browser, no AI bill |
 | `src/lib/costs.ts` | Five-year ownership costs, their published averages and sources |
+| `src/lib/life.ts` | The simulator: month-by-month costs, the car someone owns, links and sources |
+| `src/lib/events.ts` | The twelve events, what each changes, and what each kind of car makes of it |
+| `src/lib/ending.ts` | Which car the simulator points to, and why |
+| `src/lib/scenery.ts` | Draws the road and what is beside it |
 | `src/lib/priorities.ts` | What matters to someone, the comparison headline it leads to, and the better-to-worse shading |
 | `src/lib/plates.ts` | The twelve personalities |
 | `scripts/draw-previews.mjs` | Redraws link-preview pictures after changing a plate |
@@ -46,6 +52,7 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 - Budget and seats always hold. If nothing fits, the page says what it bent on.
 - Every price names its source. Unknown facts say so instead of being guessed.
 - Sporty, plush, rugged and unusual scores, seats, drive and the one-liners are our own reading, and labelled that way.
+- With no events, the simulator must cost the same as the comparison page. A test holds it to that.
 - Money never moves a car.
 
 ## Data

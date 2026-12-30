@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { CARS, CLASS_ONE, list as joined, money, nameOf, sticker, withDelivery, type Car } from "../lib/cars";
 import { MOST, compareHash } from "../lib/compare";
 import { changes, finderHash, reasons, shortlist, summary, type Found } from "../lib/finder";
+import { lifeStart } from "../lib/life";
 import type { Ranked } from "../lib/match";
 import { listUrl, track } from "../lib/site";
 import { CarShape, paintOf } from "./CarShape";
@@ -99,6 +100,7 @@ export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
           <h2>Now put them side by side</h2>
           <p>See what the {joined(lineup.map(nameOf))} would cost you over five years, and which one wins on what matters to you.</p>
           <a className="yellow" href={compareHash(lineup.map((c) => c.id))}>Compare them side by side</a>
+          <p className="or-live">Or <a href={lifeStart(lineup.map((c) => c.id))} onClick={() => track("life_open")}>play out the next five years with them</a>, babies and blizzards included.</p>
         </div>}
         <div className="row short-do">
           <button className="yellow" onClick={copy}>Copy a link to this list</button>
