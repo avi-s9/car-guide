@@ -24,7 +24,11 @@ export interface Car {
   mpg: number | null;
   range: number | null;
   ecoYear: number | null;
-  /** EPA figures for the version the price is for, which is what running costs need. */
+  /** Where the figures come from, one letter each. See ECO_SOURCES. */
+  ecoSrc: string | null;
+  /** awd: only the all-wheel-drive version is rated, but the price is for two-wheel drive. near: the closest rated version. */
+  ecoNote: "awd" | "near" | null;
+  /** Official figures for the version the price is for, which is what running costs need. */
   pricedMpg: number | null;
   /** kWh per 100 miles. */
   pricedKwh: number | null;
@@ -73,8 +77,15 @@ export const SOURCES: Record<string, { name: string; url: string; seen: string }
   b: { name: "BMW USA", url: "https://www.bmwusa.com/all-bmws.html", seen: "Dec 2026" },
   m: { name: "Mercedes-Benz USA", url: "https://www.mbusa.com/en/all-vehicles", seen: "Dec 2026" },
   k: { name: "Kelley Blue Book", url: "https://www.kbb.com/new-cars/", seen: "Oct 2026" },
-  v: { name: "Cars.com", url: "https://www.cars.com/research/volvo/", seen: "Dec 2026" },
+  v: { name: "Cars.com", url: "https://www.cars.com/research/", seen: "Dec 2026" },
   e: { name: "Edmunds", url: "https://www.edmunds.com/car-news/2027-rivian-pricing.html", seen: "Dec 2026" },
+};
+
+/** Official mileage and range. FuelEconomy.gov, the usual source, has been down since mid-December 2026. */
+export const ECO_SOURCES: Record<string, { name: string; url: string }> = {
+  u: { name: "US EPA ratings, listed by ENERGY STAR", url: "https://www.energystar.gov/products/ev_chargers/electric-vehicles-and-hybrids/results" },
+  c: { name: "Government of Canada ratings, converted to US units", url: "https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64" },
+  m: { name: "EPA rating quoted by the maker or Cars.com", url: "https://www.cars.com/research/" },
 };
 
 export const nameOf = (c: Car) => `${c.make} ${c.model}`;
