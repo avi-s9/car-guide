@@ -4,7 +4,7 @@ import { PLATES } from "../src/lib/plates.ts";
 
 const dist = new URL("../dist/", import.meta.url);
 const html = readFileSync(new URL("index.html", dist), "utf8");
-const site = "https://whatcarshouldiget.com";
+const site = html.match(/rel="canonical" href="(.*?)\/"/)[1];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const set = (h, re, v) => { if (!re.test(h)) throw new Error(`index.html changed: ${re}`); return h.replace(re, (_, a, b) => a + esc(v) + b); };
@@ -16,7 +16,6 @@ for (const p of PLATES) {
   h = set(h, /(property="og:description" content=")[^"]*(")/, `${cap(p.name)}. ${p.say}`);
   h = set(h, /(name="description" content=")[^"]*(")/, `${cap(p.name)}. ${p.say}`);
   h = set(h, /(property="og:image" content=")[^"]*(")/, `${site}/og/${p.slug}.png`);
-  h = set(h, /(rel="canonical" href=")[^"]*(")/, `${site}/`);
   const dir = new URL(`plate/${p.slug}/`, dist);
   mkdirSync(dir, { recursive: true });
   writeFileSync(new URL("index.html", dir), h);
