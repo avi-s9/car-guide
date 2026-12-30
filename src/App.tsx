@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CarShape } from "./components/CarShape";
 import { CarSheet } from "./components/CarSheet";
 import { Finder } from "./components/Finder";
+import { FunSign } from "./components/FunSign";
 import { Lot } from "./components/Lot";
 import { Quiz } from "./components/Quiz";
 import { Results } from "./components/Results";
@@ -41,11 +42,7 @@ function Home({ find, play }: { find: () => void; play: () => void }) {
             <button className="yellow" onClick={find}>Find the right car</button>
             <p className="fine">Eight plain questions. Skip any you like.</p>
           </div>
-          <div className="sign brown">
-            <h2>Which car are you?</h2>
-            <p>Just for fun. Ten questions, some of them serious, for a license plate and the car you should never own.</p>
-            <button className="ghost" onClick={play}>Take the fun quiz</button>
-          </div>
+          <FunSign onPlay={play} />
         </div>
         <div className="road" aria-hidden="true">
           <div className="lane l1"><CarShape cls="sport" paint="#E9563F" lit /></div>

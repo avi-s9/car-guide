@@ -39,11 +39,22 @@ a { color: inherit; }
 .big { width: min(800px, 100%); }
 .big p { font-size: clamp(17px, 2vw, 20px); margin: 14px 0 24px; max-width: 54ch; }
 .big p.fine { font-size: 17px; margin: 14px 0 0; }
-/* Brown is the road-sign colour for recreation. */
-.brown { width: min(360px, 100%); background: #6b4423; padding: clamp(24px, 2.6vw, 32px); box-shadow: inset 0 0 0 4px #6b4423, inset 0 0 0 7px #fff, 0 10px 0 rgb(20 40 50 / .22); }
-.brown h2 { font-size: clamp(24px, 2.6vw, 30px); }
-.brown p { margin: 10px 0 18px; }
-@media (max-width: 860px) { .gantry { flex-direction: column; align-items: center; } .brown { width: min(800px, 100%); } }
+/* The fun quiz: a roadside attraction, hung a little crooked, with chasing bulbs */
+.funsign { position: relative; flex: none; width: min(330px, 100%); padding: 20px; border-radius: 26px; background: #7e150b; box-shadow: 0 10px 0 rgb(20 40 50 / .22); transform: rotate(2.5deg); }
+.funsign::before, .funsign::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background-size: 40px 40px; background-repeat: round; }
+.funsign::before { background-image: radial-gradient(circle at 25% 25%, #ffe9a3 0 4px, rgb(243 193 58 / .45) 4.5px 7px, transparent 8px), radial-gradient(circle at 75% 75%, #ffe9a3 0 4px, rgb(243 193 58 / .45) 4.5px 7px, transparent 8px); animation: bulbs 1.6s steps(1) infinite; }
+.funsign::after { background-image: radial-gradient(circle at 75% 25%, #ffe9a3 0 4px, rgb(243 193 58 / .45) 4.5px 7px, transparent 8px), radial-gradient(circle at 25% 75%, #ffe9a3 0 4px, rgb(243 193 58 / .45) 4.5px 7px, transparent 8px); animation: bulbs 1.6s steps(1) -.8s infinite; }
+@keyframes bulbs { 0% { opacity: 1; } 50% { opacity: .4; } }
+.funsign-in { position: relative; z-index: 1; background: #c8321f; color: #fff; border-radius: 12px; padding: 20px 20px 22px; display: grid; justify-items: center; gap: 14px; text-align: center; }
+.funsign p { text-wrap: balance; }
+.funplate .plate b { font-size: 20cqw; }
+.funsign h2 { font-size: 34px; color: #ffd35a; text-shadow: 0 3px 0 #7e150b; }
+.funplate { width: 200px; transform: rotate(-5deg); animation: swap .45s cubic-bezier(.3, 1.6, .5, 1); }
+.funplate .plate { box-shadow: inset 0 0 0 3px var(--paint), inset 0 0 0 6px var(--blue), 0 6px 0 #7e150b; }
+@keyframes swap { from { transform: rotate(-5deg) rotateX(90deg); } to { transform: rotate(-5deg); } }
+.funsign button { min-height: 48px; padding: 10px 22px 7px; border: 0; border-radius: 24px; background: #fff; color: #1b1b18; font-weight: 800; }
+.funsign button:hover { background: #ffd35a; }
+@media (max-width: 860px) { .gantry { flex-direction: column; align-items: center; gap: 28px; } .funsign { transform: rotate(-1.5deg); } }
 .road { height: clamp(210px, 32vh, 330px); margin-top: 44px; background: repeating-linear-gradient(90deg, var(--paint) 0 46px, transparent 46px 104px) 0 50%/104px 5px repeat-x, var(--asphalt); border-top: 12px solid #a9adae; position: relative; overflow: hidden; display: grid; grid-template-rows: repeat(4, 1fr); }
 .road::before, .road::after { content: ""; position: absolute; left: 0; right: 0; height: 4px; background: repeating-linear-gradient(90deg, rgb(247 244 233 / .5) 0 30px, transparent 30px 80px); }
 .road::before { top: 25%; } .road::after { top: 75%; }
@@ -143,7 +154,7 @@ input::placeholder { color: #666c73; }
   .short-list .art { height: 104px; } .short-list .art .carshape { width: 56px; transform: rotate(90deg); }
 }
 .bridge { background: var(--sign); color: #fff; padding: clamp(28px, 4vw, 44px) max(4vw, 16px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px 48px; }
-.bridge.fun { background: #6b4423; }
+.bridge.fun { background: #c8321f; }
 .bridge h2 { font-size: clamp(24px, 3vw, 34px); } .bridge p { margin-top: 8px; max-width: 52ch; }
 
 /* Result: the back of your car */
@@ -239,5 +250,6 @@ footer p { max-width: 70ch; }
 @media (prefers-reduced-motion: reduce) {
   .lane .carshape { animation: none; transform: translate(0, -50%) rotate(90deg); }
   .l1 .carshape { left: 62%; } .l2 .carshape { left: 14%; } .l3 .carshape { left: 44%; } .l4 .carshape { left: 78%; }
+  .funsign::before, .funsign::after, .funplate { animation: none; }
   .quiz-car, .stall .carshape, .minilot i { transition: none; }
 }
