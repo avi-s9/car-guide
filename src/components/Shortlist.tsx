@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import { CARS, CLASS_ONE, money, nameOf, sticker, withDelivery, type Car } from "../lib/cars";
+import { CARS, CLASS_ONE, list as joined, money, nameOf, sticker, withDelivery, type Car } from "../lib/cars";
+import { MOST, compareHash } from "../lib/compare";
 import { changes, finderHash, reasons, shortlist, summary, type Found } from "../lib/finder";
 import type { Ranked } from "../lib/match";
 import { listUrl, track } from "../lib/site";
@@ -27,6 +28,10 @@ export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
   const [said, setSaid] = useState("");
   const show = useCallback((c: Car) => setOpen(c), []);
   const brands = new Set(picks.map((r) => r.car.make)).size;
+
+  // Room for up to two of their own cars next to our top ones.
+  const own = mine.slice(0, 2).map((r) => r.car);
+  const lineup = [...picks.slice(0, MOST - own.length).map((r) => r.car), ...own];
 
   const copy = async () => {
     const url = listUrl(finderHash(found));
@@ -89,6 +94,11 @@ export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
                 <button className="link" onClick={() => show(r.car)}>Details, sources and dealers</button>
               </li>);
           })}</ul>
+        </div>}
+        {lineup.length > 1 && <div className="lineup">
+          <h2>Now put them side by side</h2>
+          <p>See what the {joined(lineup.map(nameOf))} would cost you over five years, and which one wins on what matters to you.</p>
+          <a className="yellow" href={compareHash(lineup.map((c) => c.id))}>Compare them side by side</a>
         </div>}
         <div className="row short-do">
           <button className="yellow" onClick={copy}>Copy a link to this list</button>

@@ -24,6 +24,12 @@ export interface Car {
   mpg: number | null;
   range: number | null;
   ecoYear: number | null;
+  /** EPA figures for the version the price is for, which is what running costs need. */
+  pricedMpg: number | null;
+  /** kWh per 100 miles. */
+  pricedKwh: number | null;
+  /** Regular, premium or diesel. */
+  fuel: "r" | "p" | "d" | null;
   stars: number | null;
   starsYear: number | null;
   popular: boolean;
@@ -72,6 +78,7 @@ export const SOURCES: Record<string, { name: string; url: string; seen: string }
 };
 
 export const nameOf = (c: Car) => `${c.make} ${c.model}`;
+export const list = (a: string[]) => (a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
 export const money = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 /** Lowest price including delivery where we know it. */
 export const sticker = (c: Car) => c.price + (typeof c.delivery === "number" ? c.delivery : 0);

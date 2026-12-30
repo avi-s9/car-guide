@@ -1,3 +1,4 @@
+import { list } from "../lib/cars";
 import type { Result } from "../lib/match";
 
 const GAVE: Record<Result["relaxed"][number], string> = {
@@ -8,7 +9,6 @@ const GAVE: Record<Result["relaxed"][number], string> = {
   classes: "body type",
   budget: "your price limit",
 };
-const list = (a: string[]) => (a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
 
 export function Relaxed({ r }: { r: Pick<Result, "relaxed"> }) {
   if (!r.relaxed.length) return null;

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CARS, byId, money, nameOf, sticker, type Car } from "../lib/cars";
+import { CARS, byId, list, money, nameOf, sticker, type Car } from "../lib/cars";
+import { compareHash } from "../lib/compare";
 import { neverWhy, profileFrom, rank, versus, whyNo, whyYes, type Ranked } from "../lib/match";
+import { mattersFrom, saveMatters } from "../lib/priorities";
 import { plateFor } from "../lib/plates";
 import { encodeAnswers, type Answers } from "../lib/quiz";
 import { applyTweaks, understand, type Tweak } from "../lib/refine";
@@ -50,6 +52,9 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
   const compare = mineCar ?? now.best!.car;
   const diffs = now.blindSpots.map((b) => versus(b.car, compare));
 
+  // So a comparison opened from here leads with what these answers care about.
+  useEffect(() => { if (!visiting) saveMatters(mattersFrom(base.weights), true); }, [base, visiting]);
+
   const lot = useRef<HTMLElement>(null);
   useEffect(() => {
     const seen = new IntersectionObserver((e) => { if (e[0].isIntersecting) { track("map_view"); seen.disconnect(); } }, { threshold: 0.1 });
@@ -68,6 +73,8 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
   };
 
   const best = first.best!, wild = first.wildcard;
+  // Their own car if they named one, otherwise something they had not thought of.
+  const lineup = [best.car, wild?.car, mineCar ?? first.blindSpots[0]?.car].filter((c, i, a): c is Car => !!c && a.indexOf(c) === i);
   const cardPicks = [
     { label: "My car", name: nameOf(best.car) },
     ...(wild ? [{ label: "My wildcard", name: nameOf(wild.car) }] : []),
@@ -90,6 +97,11 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
           {wild && <Pick mark="B" kind="The wildcard" r={wild} why={[...whyYes(wild.car, first.profile).slice(0, 2), ...versus(wild.car, best.car).slice(0, 1).map((d) => d.text)]} onOpen={show} />}
           <Pick mark="X" kind="Should never own" r={first.never} why={[neverWhy(first.never.car, first.profile)]} onOpen={show} />
         </div>
+        {lineup.length > 1 && <div className="lineup">
+          <h2>Cheap to buy, but cheap to keep?</h2>
+          <p>See five years of costs for the {list(lineup.map(nameOf))}.</p>
+          <a className="yellow" href={compareHash(lineup.map((c) => c.id))}>Compare them side by side</a>
+        </div>}
       </section>
       <section className="lotband" ref={lot} id="lot">
         <div className="lothead">
