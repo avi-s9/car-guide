@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CARS, byId, money, nameOf, sticker, type Car } from "../lib/cars";
 import { compareHash } from "../lib/compare";
 import { neverWhy, profileFrom, rank, versus, whyNo, whyYes, type Ranked, type Result } from "../lib/match";
+import { mattersFrom, saveMatters } from "../lib/priorities";
 import { plateFor } from "../lib/plates";
 import { encodeAnswers, type Answers } from "../lib/quiz";
 import { applyTweaks, understand, type Tweak } from "../lib/refine";
@@ -63,6 +64,9 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
   const mineCar = mine ? byId.get(mine)! : null;
   const compare = mineCar ?? now.best!.car;
   const diffs = now.blindSpots.map((b) => versus(b.car, compare));
+
+  // So a comparison opened from here leads with what these answers care about.
+  useEffect(() => { if (!visiting) saveMatters(mattersFrom(base.weights), true); }, [base, visiting]);
 
   const lot = useRef<HTMLElement>(null);
   useEffect(() => {

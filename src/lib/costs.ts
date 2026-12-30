@@ -137,36 +137,3 @@ export const COST_NAME: Record<CostKey, string> = {
   interest: "Loan interest",
 };
 export const COST_KEYS = Object.keys(COST_NAME) as CostKey[];
-
-export interface Verdict { head: string; say: string }
-const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
-const REASON: Record<CostKey, string> = {
-  value: "holding its value better", fuel: "using less fuel", insurance: "cheaper insurance",
-  upkeep: "cheaper upkeep", taxes: "lower taxes", interest: "less loan interest",
-};
-
-/** The answer in words. Averages cannot settle a small gap, so a small gap is called a tie. */
-export function verdict(cars: Car[], costs: Costs[]): Verdict | null {
-  if (cars.length < 2) return null;
-  // A car with a missing cost would win unfairly.
-  const known = cars.map((car, i) => ({ car, cost: costs[i] })).filter((x) => x.cost.lines.fuel != null);
-  if (known.length < 2) return null;
-  known.sort((a, b) => a.cost.total - b.cost.total);
-  const [first, second] = known, last = known[known.length - 1];
-  const name = (c: Car) => `${c.make} ${c.model}`;
-  const tie = (a: Costs, b: Costs) => b.total - a.total < a.total * 0.05;
-  if (tie(first.cost, last.cost)) return {
-    head: "Too close to call on cost",
-    say: `Over five years these land within ${usd(last.cost.total - first.cost.total || 100)} of each other, which is less than our estimates can tell apart. Pick the one you like.`,
-  };
-  const gap = last.cost.total - first.cost.total;
-  const biggest = [...COST_KEYS].sort((a, b) => (last.cost.lines[b]! - first.cost.lines[b]!) - (last.cost.lines[a]! - first.cost.lines[a]!))[0];
-  let say = `About ${usd(gap)} less over five years than the ${name(last.car)}. The biggest reason is ${biggest === "value" && withDelivery(first.car) < withDelivery(last.car) ? "having less value to lose" : REASON[biggest]}.`;
-  const cheapest = [...known].sort((a, b) => withDelivery(a.car) - withDelivery(b.car))[0];
-  if (cheapest !== first && withDelivery(first.car) - withDelivery(cheapest.car) >= 500)
-    say += ` That is despite costing ${usd(withDelivery(first.car) - withDelivery(cheapest.car))} more to buy than the ${name(cheapest.car)}.`;
-  const close = tie(first.cost, second.cost);
-  if (close) say += ` The ${name(second.car)} is close enough to call even.`;
-  return { head: close ? `The ${name(first.car)} edges it on cost` : `The ${name(first.car)} costs the least to own`, say };
-}
-

@@ -5,7 +5,8 @@ import { QUESTIONS, decodeAnswers, encodeAnswers } from "./quiz.ts";
 import { neverWhy, profileFrom, rank, ruledOut, versus, whyNo, whyYes } from "./match.ts";
 import { PLATES, plateFor } from "./plates.ts";
 import { compareHash, readCompare } from "./compare.ts";
-import { USUAL, costsOf, verdict } from "./costs.ts";
+import { USUAL, costsOf } from "./costs.ts";
+import { MATTERS, headline, mattersFrom, shades, type Matter } from "./priorities.ts";
 import { applyTweaks, understand } from "./refine.ts";
 
 /** Every single-answer change around many starting points, without the full 200,000. */
@@ -111,9 +112,34 @@ test("a car's own EPA figure replaces the average, for the version that is price
   assert.equal(at({ powers: ["e"], pricedKwh: 30 }).lines.fuel, 4100);
 });
 
-test("the verdict calls small gaps a tie and never crowns a car with a missing cost", () => {
-  const say = (...ids: string[]) => { const cars = ids.map((i) => byId.get(i)!); return verdict(cars, cars.map((c) => costsOf(c, USUAL))); };
-  assert.match(say("toyota-corolla", "bmw-m5")!.head, /Corolla costs the least/);
-  assert.match(say("toyota-corolla", "nissan-sentra")!.head, /Too close/);
-  assert.equal(say("toyota-mirai", "bmw-m5"), null);
+const zeroed = { sport: 0, lux: 0, rugged: 0, quirk: 0, thrift: 0, space: 0, compact: 0, green: 0, haul: 0 };
+const lineup = (...ids: string[]) => ids.map((id) => ({ car: byId.get(id)!, cost: costsOf(byId.get(id)!, USUAL) }));
+
+test("the headline answers what someone cares about", () => {
+  const four = lineup("toyota-prius", "kia-telluride", "bmw-m5", "tesla-model-y");
+  const head = (...m: Matter[]) => headline(four, m)!.head;
+  assert.match(head(), /Prius is the cheapest to own, by about \$\d/);
+  assert.match(head("fun"), /^For fun, it is the BMW M5$/);
+  assert.match(head("room"), /Telluride/);
+  assert.match(headline(four, ["fun"])!.say, /a month more to own than the Prius/);
+  assert.match(headline(four, ["safety"])!.say, /no crash rating for the Telluride and the M5/);
+  assert.match(headline(lineup("toyota-corolla", "nissan-sentra"), [])!.head, /about the same/);
+  assert.doesNotMatch(headline(lineup("toyota-mirai", "bmw-m5"), [])!.head, /cheapest/);
+  assert.equal(headline(lineup("toyota-prius"), []), null);
+});
+
+test("every pairing and priority gets a clean sentence", () => {
+  const some = CARS.filter((_, i) => i % 9 === 0);
+  for (const a of some) for (const b of some) if (a !== b) for (const m of [[], ...MATTERS.map((x) => [x]), ["cost", "room"], ["fuel", "fun", "safety"]] as Matter[][]) {
+    const h = headline(lineup(a.id, b.id), m)!;
+    assert.ok(h.head && !/undefined|NaN|null|\$0 |-\d+ a month/.test(h.head + h.say), `${a.id} ${b.id} ${m}: ${h.head} ${h.say}`);
+  }
+});
+
+test("quiz answers become priorities, and shading ignores near ties", () => {
+  assert.deepEqual(mattersFrom({ ...zeroed, sport: 9, thrift: 6, lux: 1 }), ["fun", "cost"]);
+  assert.deepEqual(mattersFrom(zeroed), []);
+  assert.deepEqual(shades([100, 200, null], true, (m) => m * 0.4), [1, -1, 0]);
+  assert.ok(shades([30, 41, 126], true, (m) => m * 0.4)[1] < 0.3, "one expensive car does not hide the gap between the others");
+  assert.ok(shades([100, 102], true, (m) => m * 0.4).every((n) => Math.abs(n) < 0.15));
 });

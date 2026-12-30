@@ -31,6 +31,7 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 | `src/lib/match.ts` | Limits, scoring, wildcard, never-own and blind spots |
 | `src/lib/refine.ts` | Turns typed words into limits. Runs in the browser, no AI bill |
 | `src/lib/costs.ts` | Five-year ownership costs, their published averages and sources |
+| `src/lib/priorities.ts` | What matters to someone, the comparison headline it leads to, and the better-to-worse shading |
 | `src/lib/plates.ts` | The twelve personalities |
 | `scripts/draw-previews.mjs` | Redraws link-preview pictures after changing a plate |
 
