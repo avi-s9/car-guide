@@ -3,6 +3,19 @@ import raw from "../data/cars.json" with { type: "json" };
 export type CarClass = "small" | "sedan" | "sport" | "csuv" | "msuv" | "suv3" | "van" | "truck";
 export type Power = "g" | "h" | "p" | "e" | "f";
 
+export interface Gripes {
+  /** 100 is the average car of the same age, 200 is twice as many complaints. */
+  index: number;
+  /** Model years covered. */
+  from: number;
+  to: number;
+  count: number;
+  /** What owners name most often. */
+  about: string | null;
+  /** Set when the figure is for more than this one car. */
+  covers: string | null;
+}
+
 export interface Car {
   id: string;
   make: string;
@@ -32,6 +45,8 @@ export interface Car {
   fuel: "r" | "p" | "d" | null;
   stars: number | null;
   starsYear: number | null;
+  /** Owner complaints to NHTSA per car sold, for past model years. Null when too few were sold, it is too new, or sources disagree. */
+  gripes: Gripes | null;
   popular: boolean;
 }
 
@@ -76,6 +91,19 @@ export const SOURCES: Record<string, { name: string; url: string; seen: string }
   v: { name: "Cars.com", url: "https://www.cars.com/research/volvo/", seen: "Dec 2026" },
   e: { name: "Edmunds", url: "https://www.edmunds.com/car-news/2027-rivian-pricing.html", seen: "Dec 2026" },
 };
+
+export const COMPLAINT_SOURCE = { name: "The Lemon Index", url: "https://lemonindex.com/", license: "https://creativecommons.org/licenses/by/4.0/", seen: "Dec 2026" };
+/** Complaints against the average car, in words. Rounded hard, because owners choose whether to file. */
+export function gripeWords(g: Gripes): string {
+  const x = g.index / 100;
+  if (x >= 1.75) return `About ${x < 2.25 ? "twice" : `${Math.round(x * 2) / 2} times`} the average`;
+  if (x > 1.2) return "More than average";
+  if (x >= 0.8) return "About average";
+  if (x > 0.6) return "Fewer than average";
+  if (x > 0.4) return "About half the average";
+  return "Far fewer than average";
+}
+export const gripeYears = (g: Gripes) => `${g.covers ? `${g.covers}, ` : ""}${g.from === g.to ? g.from : `${g.from} to ${g.to}`} models`;
 
 export const nameOf = (c: Car) => `${c.make} ${c.model}`;
 export const list = (a: string[]) => (a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);

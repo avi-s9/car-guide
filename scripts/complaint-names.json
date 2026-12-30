@@ -1,0 +1,55 @@
+{
+  "_": "Our id to the name in the file. null means leave it out, either because the file's car is a different one that shares the name (dodge-charger, jeep-cherokee, toyota-c-hr) or because its complaint count is more than 20% away from DriveClue's count of the same NHTSA records, usually from missing a hybrid version. A second item says what the figure covers when it is wider than our car.",
+  "kia-sportage": null,
+  "kia-carnival": null,
+  "nissan-kicks": null,
+  "honda-passport": null,
+  "subaru-impreza": null,
+  "mazda-mazda3": [
+    "mazda3"
+  ],
+  "ford-f-150": [
+    "ford-f-series",
+    "all F-Series pickups"
+  ],
+  "ford-f-250-super-duty": [
+    "ford-f-series",
+    "all F-Series pickups"
+  ],
+  "chevrolet-silverado-1500": [
+    "chevrolet-silverado",
+    "all Silverado pickups"
+  ],
+  "chevrolet-silverado-hd": [
+    "chevrolet-silverado",
+    "all Silverado pickups"
+  ],
+  "gmc-sierra-1500": [
+    "gmc-sierra",
+    "all Sierra pickups"
+  ],
+  "gmc-sierra-hd": [
+    "gmc-sierra",
+    "all Sierra pickups"
+  ],
+  "ram-1500": [
+    "ram-pickup",
+    "all Ram pickups"
+  ],
+  "ram-2500": [
+    "ram-pickup",
+    "all Ram pickups"
+  ],
+  "mercedes-benz-glc": [
+    "mercedes-benz-glk-glc"
+  ],
+  "mercedes-benz-gle": [
+    "mercedes-benz-m-gle"
+  ],
+  "mercedes-benz-gls": [
+    "mercedes-benz-gl-gls"
+  ],
+  "dodge-charger": null,
+  "jeep-cherokee": null,
+  "toyota-c-hr": null
+}

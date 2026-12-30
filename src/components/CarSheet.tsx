@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { CLASS_ONE, POWER_NAME, SOURCES, byId, dealerUrl, money, nameOf, type Car } from "../lib/cars";
+import { CLASS_ONE, COMPLAINT_SOURCE, POWER_NAME, SOURCES, byId, dealerUrl, gripeWords, gripeYears, money, nameOf, type Car } from "../lib/cars";
 import { versus, whyNo, whyYes, type Ranked, type Result } from "../lib/match";
 import { MOST } from "../lib/compare";
 import { togglePick, usePicks } from "../lib/picks";
@@ -20,7 +20,9 @@ export function Facts({ car }: { car: Car }) {
       <div><dt>Drive</dt><dd>{DRIVE[car.drive]}</dd></div>
       <div><dt>Economy</dt><dd>{economy ? <>{economy} <small>best version, EPA{car.ecoYear ? ` ${car.ecoYear}` : ""}</small></> : "Not added yet"}</dd></div>
       <div><dt>Crash rating</dt><dd>{car.stars ? <>{car.stars} of 5 stars <small>NHTSA overall, {car.starsYear} model</small></> : "No overall rating from NHTSA for this model year"}</dd></div>
+      <div><dt>Owner complaints</dt><dd>{car.gripes ? <>{gripeWords(car.gripes)} <small>per car sold, {gripeYears(car.gripes)}{car.gripes.about && `. Most often about ${car.gripes.about}`}</small></> : "No count we trust for this car yet"}</dd></div>
       <p>Price: <a href={src.url} target="_blank" rel="noreferrer">{src.name}</a>, {src.seen}. Seats, drive and fuel types are our own reading, so confirm them with the dealer.</p>
+      {car.gripes && <p>Owner complaints: <a href={COMPLAINT_SOURCE.url} target="_blank" rel="noreferrer">{COMPLAINT_SOURCE.name}</a>, from reports owners filed with NHTSA. Anyone can file, so it is a clue to reliability and not a repair record.</p>}
     </dl>
   );
 }

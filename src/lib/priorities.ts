@@ -3,7 +3,7 @@ import { YEARS, type Costs } from "./costs.ts";
 import { traitsOf, type Trait, type Weights } from "./match.ts";
 
 /** What someone can say matters most when comparing. The headline answers whatever they pick. */
-export const MATTERS = ["cost", "safety", "fun", "comfort", "room", "fuel", "rough", "haul"] as const;
+export const MATTERS = ["cost", "safety", "owners", "fun", "comfort", "room", "fuel", "rough", "haul"] as const;
 export type Matter = (typeof MATTERS)[number];
 export const MOST_MATTERS = 3;
 
@@ -18,6 +18,7 @@ interface Info {
 export const MATTER: Record<Matter, Info> = {
   cost: { chip: "Total cost", noun: "total cost", top: "the cheapest to own" },
   safety: { chip: "Crash safety", noun: "crash safety", top: "the best rated in crash tests" },
+  owners: { chip: "Fewer complaints", noun: "fewer owner complaints", top: "the least complained about" },
   comfort: { chip: "Comfort", noun: "comfort", top: "the nicest inside", trait: "lux" },
   room: { chip: "Room", noun: "room", top: "the roomiest", trait: "space" },
   fun: { chip: "Fun to drive", noun: "fun", top: "the most fun to drive", trait: "sport" },
@@ -29,10 +30,10 @@ export const MATTER: Record<Matter, Info> = {
 /** Traits the quizzes measure, as things that can matter here. The rest have no row to point at. */
 const FROM: Partial<Record<Trait, Matter>> = { thrift: "cost", lux: "comfort", space: "room", sport: "fun", rugged: "rough", green: "fuel", haul: "haul" };
 /** The strongest one or two things a set of quiz answers says. */
-export function mattersFrom(weights: Weights, safe = false): Matter[] {
+export function mattersFrom(weights: Weights, safe = false, calm = false): Matter[] {
   const said = (Object.keys(FROM) as Trait[]).filter((t) => weights[t] >= 4).sort((a, b) => weights[b] - weights[a]);
   const strong = said.filter((t) => weights[t] >= weights[said[0]] * 0.6).map((t) => FROM[t]!);
-  return [...(safe ? (["safety"] as const) : []), ...strong].slice(0, 2);
+  return [...(safe ? (["safety"] as const) : []), ...(calm ? (["owners"] as const) : []), ...strong].slice(0, 2);
 }
 
 export interface Entry { car: Car; cost: Costs }
@@ -44,6 +45,10 @@ const monthly = (n: number) => usd(Math.round(n / (YEARS * 12) / 5) * 5);
 /** How well a car does on one thing, 0 to 5. Null when we do not know. */
 function mark(m: Matter, e: Entry, all: Entry[]): number | null {
   if (m === "safety") return e.car.stars;
+  if (m === "owners") {
+    const mine = e.car.gripes?.index;
+    return mine == null ? null : (5 * Math.min(...all.flatMap((x) => x.car.gripes?.index ?? []))) / mine;
+  }
   if (m === "cost" || m === "fuel") {
     const of = (x: Entry) => (x.cost.lines.fuel == null ? null : m === "cost" ? x.cost.total : x.cost.lines.fuel);
     const mine = of(e);
@@ -53,8 +58,9 @@ function mark(m: Matter, e: Entry, all: Entry[]): number | null {
   // An extra row settles it between two roomy cars.
   return m === "room" ? Math.min(5, t * 0.8 + (e.car.seats >= 7 ? 1 : e.car.seats >= 6 ? 0.5 : 0)) : t;
 }
-/** Costs are averages, so a gap under 5% is not a win. Our own scores need half a point. */
-const CLEAR = (m: Matter) => (m === "cost" || m === "fuel" ? 0.24 : 0.5);
+/** Costs are averages, so a gap under 5% is not a win. Our own scores need half a point.
+ *  Owners choose whether to complain, so that needs a gap of a quarter. */
+const CLEAR = (m: Matter) => (m === "owners" ? 1 : m === "cost" || m === "fuel" ? 0.24 : 0.5);
 
 /** The one car clearly ahead on something, if there is one and every car has a figure. */
 function leader(m: Matter, all: Entry[]): Entry | null {
@@ -117,7 +123,11 @@ function forYou(all: Entry[], picked: Matter[], priced: Entry[]): Headline {
   if (unsure) return { head: `We cannot settle ${nouns} for these`, say: `We have no fuel figure for ${list(missing.filter((e) => e.cost.lines.fuel == null).map(the))}, so any answer would be a guess.` };
   if (missing.length === all.length) return { head: `We cannot settle ${nouns} for these`, say: "None of them has a figure for that yet. Try something else that matters to you." };
 
-  const note = missing.length ? ` We have no crash rating for ${list(missing.map(the))}, so check that yourself.` : "";
+  const gaps = picked.flatMap((m) => {
+    const who = m === "safety" || m === "owners" ? all.filter((e) => mark(m, e, all) == null) : [];
+    return who.length ? [` We have no ${m === "safety" ? "crash rating" : "complaint record"} for ${list(who.map(the))}, so check that yourself.`] : [];
+  });
+  const note = gaps.join("");
   const cheapest = priced[0];
   const extra = (e: Entry) => (e.cost.lines.fuel == null || !cheapest ? 0 : e.cost.total - cheapest.cost.total);
   if (front.length === all.length) {
@@ -136,6 +146,7 @@ function forYou(all: Entry[], picked: Matter[], priced: Entry[]): Headline {
     if (leader(m, all) === won) return [`is ${MATTER[m].top}`];
     if (m === "safety") return [`has ${won.car.stars} of 5 crash-test stars`];
     const other = leader(m, all);
+    if (m === "owners") return other ? [`draws more owner complaints than ${the(other)}`] : [];
     return other ? [`gives up some ${m === "fuel" ? "fuel savings" : MATTER[m].noun} to ${the(other)}`] : [];
   });
   const more = extra(won);
