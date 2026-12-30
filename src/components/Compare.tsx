@@ -134,7 +134,7 @@ export function Compare({ start }: { start: Car[] }) {
           <label className="cmp-loan"><input type="checkbox" checked={a.loan} onChange={(e) => setA({ ...a, loan: e.target.checked })} />I would take a loan</label>
         </form>}
 
-        {cars.length > 1 && <p className="cmp-key"><span className="t-good2">Better</span><span className="t-good" /><span /><span className="t-bad" /><span className="t-bad2">Worse</span> Compared with the other cars here. No color means no real difference.</p>}
+        {cars.length > 1 && <p className="cmp-key"><span className="t-good2">Better</span><span className="t-good" /><span /><span className="t-bad" /><span className="t-bad2">Worse</span> Compared with the other cars here. No color means in the middle, too close to matter, or not known.</p>}
         {cars.length > 0 && <div role="table" aria-label="Cars compared" className="cmp-table" style={{ "--n": cars.length } as CSSProperties}>
           <div role="row" className="cmp-row cmp-cars">
             <div role="columnheader" className="cmp-corner"><span>Five years with each</span></div>
