@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { CarShape } from "./components/CarShape";
 import { CarSheet } from "./components/CarSheet";
+import { Compare } from "./components/Compare";
+import { CompareBar } from "./components/CompareBar";
 import { Lot } from "./components/Lot";
 import { Quiz } from "./components/Quiz";
 import { Results } from "./components/Results";
 import { CARS, byId, type Car } from "./lib/cars";
+import { readCompare } from "./lib/compare";
 import { decodeAnswers, encodeAnswers, type Answers } from "./lib/quiz";
 import { SITE, readHash, resultHash, track } from "./lib/site";
 
-type View = { at: "home" } | { at: "quiz" } | { at: "result"; answers: Answers; mine: string | null; visiting: boolean };
+type View = { at: "home" } | { at: "compare"; cars: Car[] } | { at: "quiz" } | { at: "result"; answers: Answers; mine: string | null; visiting: boolean };
 
 const fromHash = (visiting: boolean): View => {
+  const cars = readCompare(location.hash);
+  if (cars) return { at: "compare", cars };
   const h = readHash(location.hash);
   const answers = h && decodeAnswers(h.answers);
   if (answers) return { at: "result", answers, mine: h!.mine && byId.has(h!.mine) ? h!.mine : null, visiting };
@@ -74,10 +79,12 @@ export default function App() {
       {view.at === "home" && <Home go={start} />}
       {view.at === "quiz" && <Quiz onDone={done} onQuit={() => { location.hash = "home"; }} />}
       {view.at === "result" && <Results key={location.hash} {...view} onRestart={start} />}
+      {view.at === "compare" && <Compare key={location.hash} start={view.cars} />}
       <footer>
         <p><strong>Where this comes from.</strong> Starting prices come from makers' price lists, mostly as collected by <a href="https://www.carwhere.com/research/studies/cheapest-new-cars" target="_blank" rel="noreferrer">CarWhere Research</a> (CC BY 4.0, prices to November 2026), and each car names its own source. Crash ratings are from NHTSA. Prices change, so check before you go.</p>
         <p><strong>What is just us.</strong> The jokes, and how sporty, plush, rugged or unusual we think each car is. Nobody pays to be on the lot or to be lit up. Exotics, cargo vans, brands leaving the US and models with no published price are not here.</p>
       </footer>
+      {(view.at === "home" || view.at === "result") && <CompareBar />}
     </>
   );
 }

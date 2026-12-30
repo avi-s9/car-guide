@@ -15,7 +15,10 @@ export function shareUrl(slug: string, hash: string) {
   return `${location.origin}/plate/${slug}/${hash}`;
 }
 
-type Event = "quiz_start" | "quiz_finish" | "share" | "map_view" | "car_open" | "refine" | "dealer_click";
+/** A comparison has no page of its own, so its link is just the site and the cars. */
+export const compareUrl = (hash: string) => (BASE || location.origin + "/") + hash;
+
+type Event = "quiz_start" | "quiz_finish" | "share" | "map_view" | "car_open" | "refine" | "dealer_click" | "compare_open" | "compare_add";
 declare global {
   interface Window { plausible?: (e: string, o?: { props: Record<string, string> }) => void }
 }

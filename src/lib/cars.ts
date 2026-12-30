@@ -24,6 +24,12 @@ export interface Car {
   mpg: number | null;
   range: number | null;
   ecoYear: number | null;
+  /** EPA figures for the version the price is for, which is what running costs need. */
+  pricedMpg: number | null;
+  /** kWh per 100 miles. */
+  pricedKwh: number | null;
+  /** Regular, premium or diesel. */
+  fuel: "r" | "p" | "d" | null;
   stars: number | null;
   starsYear: number | null;
   popular: boolean;

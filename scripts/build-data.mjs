@@ -38,10 +38,16 @@ const cars = rows("data/cars.psv").map((r) => {
     delivery: delivery === "inc" ? "inc" : delivery ? +delivery : null,
     src, seats: +seats, drive, sport, lux, rugged, quirk, line,
     mpg: eco?.[1] ? +eco[1] : null, range: eco?.[2] ? +eco[2] : null, ecoYear: eco?.[3] ? +eco[3] : null,
+    pricedMpg: eco?.[4] ? +eco[4] : null, pricedKwh: eco?.[5] ? +eco[5] : null, fuel: eco?.[6]?.trim() || null,
     stars: safe?.[1] ? +safe[1] : null, starsYear: safe?.[2] ? +safe[2] : null,
     popular: popular.has(id),
   };
 });
+for (const [id, r] of economy) {
+  if (r[4] && !(+r[4] >= 8 && +r[4] <= 70)) bad.push(`economy ${id}: priced mpg ${r[4]}`);
+  if (r[5] && !(+r[5] >= 15 && +r[5] <= 90)) bad.push(`economy ${id}: kWh per 100 miles ${r[5]}`);
+  if (r[6]?.trim() && !["r", "p", "d"].includes(r[6].trim())) bad.push(`economy ${id}: fuel ${r[6]}`);
+}
 const ids = new Set(cars.map((c) => c.id));
 if (ids.size !== cars.length) bad.push("duplicate ids");
 for (const [name, set] of [["economy", economy.keys()], ["safety", safety.keys()], ["best-sellers", popular]])

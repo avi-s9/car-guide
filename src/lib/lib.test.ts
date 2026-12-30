@@ -4,6 +4,8 @@ import { CARS, byId, withDelivery } from "./cars.ts";
 import { QUESTIONS, decodeAnswers, encodeAnswers } from "./quiz.ts";
 import { neverWhy, profileFrom, rank, ruledOut, versus, whyNo, whyYes } from "./match.ts";
 import { PLATES, plateFor } from "./plates.ts";
+import { compareHash, readCompare } from "./compare.ts";
+import { USUAL, costsOf, verdict } from "./costs.ts";
 import { applyTweaks, understand } from "./refine.ts";
 
 /** Every single-answer change around many starting points, without the full 200,000. */
@@ -75,4 +77,43 @@ test("comparisons state real differences", () => {
   assert.ok(out.some((l) => l.text === "Seats 8 instead of 5" && l.good));
   assert.ok(whyYes(byId.get("toyota-sienna")!, profileFrom(QUESTIONS.map(() => 0))).length);
   assert.ok(CARS.length > 240);
+});
+
+test("comparison links survive a round trip and drop junk", () => {
+  assert.deepEqual(readCompare(compareHash(["toyota-rav4", "kia-carnival"]))!.map((c) => c.id), ["toyota-rav4", "kia-carnival"]);
+  assert.deepEqual(readCompare("#compare-toyota-rav4,nope,toyota-rav4")!.map((c) => c.id), ["toyota-rav4"]);
+  assert.deepEqual(readCompare("#compare"), []);
+  assert.equal(readCompare("#r-0000000000"), null);
+  assert.equal(readCompare("#compare-" + CARS.slice(0, 9).map((c) => c.id).join())!.length, 4);
+});
+
+test("every car gets a sane five-year cost that adds up", () => {
+  for (const c of CARS) {
+    const x = costsOf(c, USUAL);
+    assert.equal(x.total, Object.values(x.lines).reduce<number>((s, n) => s + (n ?? 0), 0), c.id);
+    assert.ok(x.lines.value! > 0 && x.worth > 0, c.id);
+    assert.equal(x.lines.fuel == null, c.powers[0] === "f", c.id);
+    assert.ok(costsOf(c, { ...USUAL, loan: false }).total < x.total);
+  }
+  // Within a tenth of AAA's own $12,863 a year for a typical car, at AAA's gas price.
+  const rav = { ...byId.get("toyota-rav4")!, powers: ["g" as const], price: 37776, delivery: 1600 };
+  const year = costsOf(rav, { ...USUAL, gas: 4.152 }).total / 5;
+  assert.ok(Math.abs(year - 12863) < 1290, String(year));
+});
+
+test("a car's own EPA figure replaces the average, for the version that is priced", () => {
+  const base = byId.get("toyota-corolla")!;
+  const at = (over: Partial<typeof base>) => costsOf({ ...base, ...over }, USUAL);
+  assert.equal(at({ pricedMpg: 35 }).lines.fuel, Math.round((75000 / 35) * 3.32 / 100) * 100);
+  assert.ok(at({ pricedMpg: 35 }).ownFuel);
+  assert.ok(!at({ mpg: 50 }).ownFuel, "the best version's mileage is not used");
+  assert.ok(at({ pricedMpg: 35, fuel: "p" }).lines.fuel! > at({ pricedMpg: 35 }).lines.fuel!);
+  assert.equal(at({ powers: ["e"], pricedKwh: 30 }).lines.fuel, 4100);
+});
+
+test("the verdict calls small gaps a tie and never crowns a car with a missing cost", () => {
+  const say = (...ids: string[]) => { const cars = ids.map((i) => byId.get(i)!); return verdict(cars, cars.map((c) => costsOf(c, USUAL))); };
+  assert.match(say("toyota-corolla", "bmw-m5")!.head, /Corolla costs the least/);
+  assert.match(say("toyota-corolla", "nissan-sentra")!.head, /Too close/);
+  assert.equal(say("toyota-mirai", "bmw-m5"), null);
 });
