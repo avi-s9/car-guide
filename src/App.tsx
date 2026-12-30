@@ -5,6 +5,7 @@ import { Finder } from "./components/Finder";
 import { FunSign } from "./components/FunSign";
 import { Compare } from "./components/Compare";
 import { CompareBar } from "./components/CompareBar";
+import { Life } from "./components/Life";
 import { Lot } from "./components/Lot";
 import { Quiz } from "./components/Quiz";
 import { Results } from "./components/Results";
@@ -16,12 +17,15 @@ import { decodeAnswers, encodeAnswers, type Answers } from "./lib/quiz";
 import { SITE, readHash, resultHash, track } from "./lib/site";
 
 import { readCompare } from "./lib/compare";
+import { readLife, type Opened } from "./lib/life";
 
-type View = { at: "home" } | { at: "compare"; cars: Car[] } | { at: "find" } | { at: "list"; found: Found } | { at: "quiz" } | { at: "result"; answers: Answers; mine: string | null; visiting: boolean };
+type View = { at: "home" } | { at: "compare"; cars: Car[] } | { at: "life"; opened: Opened } | { at: "find" } | { at: "list"; found: Found } | { at: "quiz" } | { at: "result"; answers: Answers; mine: string | null; visiting: boolean };
 
 const fromHash = (visiting: boolean): View => {
   const cars = readCompare(location.hash);
   if (cars) return { at: "compare", cars };
+  const opened = readLife(location.hash);
+  if (opened) return { at: "life", opened };
   const h = readHash(location.hash);
   const answers = h && decodeAnswers(h.answers);
   if (answers) return { at: "result", answers, mine: h!.mine && byId.has(h!.mine) ? h!.mine : null, visiting };
@@ -58,6 +62,13 @@ function Home({ find, play }: { find: () => void; play: () => void }) {
           <div className="lane l4"><CarShape cls="small" paint="#7CC6F2" lit /></div>
         </div>
       </section>
+      <section className="lifeband">
+        <div>
+          <h2>Will you still like it in year three?</h2>
+          <p>Pick a few cars, add the one you own, then drive five years of real life: a baby, a snowy winter, a longer commute. See which one copes, and what it all costs.</p>
+        </div>
+        <a className="yellow" href="#life" onClick={() => track("life_open")}>Try the life simulator</a>
+      </section>
       <section className="lotband home">
         <div className="lothead">
           <h2>There are {CARS.length} cars on this lot. How many did you consider?</h2>
@@ -92,6 +103,7 @@ export default function App() {
       <header className={view.at === "find" ? "top dark" : "top"}><a href="#home">{SITE}</a>
         {view.at !== "find" && view.at !== "quiz" && <nav>
           {view.at !== "list" && <a href="#find" onClick={find}>Find a car</a>}
+          {view.at !== "life" && <a className="wide" href="#life">Life simulator</a>}
           {view.at !== "result" && <a href="#quiz" onClick={() => track("quiz_start")}>Fun quiz</a>}
         </nav>}
       </header>
@@ -104,6 +116,7 @@ export default function App() {
       {view.at === "quiz" && <Quiz onDone={done} onQuit={() => { location.hash = "home"; }} />}
       {view.at === "result" && <Results key={location.hash} {...view} onRestart={start} />}
       {view.at === "compare" && <Compare key={location.hash} start={view.cars} />}
+      {view.at === "life" && <Life key={location.hash} opened={view.opened} />}
       <footer>
         <p><strong>Where this comes from.</strong> Starting prices come from makers' price lists, mostly as collected by <a href="https://www.carwhere.com/research/studies/cheapest-new-cars" target="_blank" rel="noreferrer">CarWhere Research</a> (CC BY 4.0, prices to November 2026), and each car names its own source. Crash ratings are from NHTSA. Prices change, so check before you go.</p>
         <p><strong>What is just us.</strong> The jokes, and how sporty, comfortable, rugged, roomy or unusual we think each car is. Nobody pays to be on the lot or to be lit up. Exotics, cargo vans, brands leaving the US and models with no published price are not here.</p>

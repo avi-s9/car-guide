@@ -4,6 +4,7 @@ import "@fontsource-variable/overpass/wght.css";
 import "@fontsource/overpass-mono/latin-700.css";
 import "./index.css";
 import "./compare.css";
+import "./life.css";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

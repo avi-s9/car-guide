@@ -14,7 +14,7 @@ export const YEARS = 5;
 /** EIA: regular gas for the week of 28 Dec 2026, and home electricity for 2026. */
 export const USUAL: Assumptions = { miles: 15000, gas: 3.32, power: 0.18, loan: true };
 /** Extra per gallon over regular, same EIA week. */
-const EXTRA = { r: 0, p: 1.04, d: 1.39 };
+export const EXTRA = { r: 0, p: 1.04, d: 1.39 };
 
 export const COST_SOURCES = {
   aaa: { name: "AAA Your Driving Costs 2026", url: "https://newsroom.aaa.com/wp-content/uploads/2026/09/8-YDC-Brochure_2026-1.pdf" },
@@ -23,7 +23,7 @@ export const COST_SOURCES = {
   power: { name: "EIA, 2026 average", url: "https://www.eia.gov/outlooks/steo/" },
 };
 
-type Kind = "g" | "h" | "e";
+export type Kind = "g" | "h" | "e";
 interface Typical {
   /** Regular gas, from AAA fuel cost per mile at its $4.152 a gallon. */
   mpg?: number;
@@ -67,12 +67,12 @@ const MIDSIZE_TRUCK: Typical = { mpg: 18.1, insurance: 1867, upkeep: 0.1126 };
 const MIDSIZE = new Set(["ford-maverick", "ford-ranger", "chevrolet-colorado", "gmc-canyon", "toyota-tacoma", "nissan-frontier", "honda-ridgeline", "jeep-gladiator", "hyundai-santa-cruz"]);
 
 /** AAA averages as a share of its average $39,376 car, over five years. */
-const TAXES = (802 * YEARS) / 39376;
-const INTEREST = (1184 * YEARS) / 39376;
+export const TAXES = (802 * YEARS) / 39376;
+export const INTEREST = (1184 * YEARS) / 39376;
 
 /** The price is for the version listed first, so the costs are too. */
-const kindOf = (c: Car): Kind => (c.powers[0] === "e" ? "e" : c.powers[0] === "h" || c.powers[0] === "p" ? "h" : "g");
-const typicalFor = (c: Car): Typical => (MIDSIZE.has(c.id) && kindOf(c) === "g" ? MIDSIZE_TRUCK : TYPICAL[c.cls][kindOf(c)]);
+export const kindOf = (c: Car): Kind => (c.powers[0] === "e" ? "e" : c.powers[0] === "h" || c.powers[0] === "p" ? "h" : "g");
+export const typicalFor = (c: Car): Typical => (MIDSIZE.has(c.id) && kindOf(c) === "g" ? MIDSIZE_TRUCK : TYPICAL[c.cls][kindOf(c)]);
 
 /** Share of the price gone after five years: iSeeCars averages, by what matters most. */
 export function lossRate(c: Car): { rate: number; of: string } {
@@ -97,20 +97,27 @@ export interface Costs {
   pricey: boolean;
 }
 
-const hundred = (n: number) => Math.round(n / 100) * 100;
+export const hundred = (n: number) => Math.round(n / 100) * 100;
 
-function fuelPerMile(c: Car, a: Assumptions): { cost: number | null; own: boolean } {
-  if (c.powers[0] === "f") return { cost: null, own: false };
-  const gallon = a.gas + EXTRA[c.fuel ?? "r"];
-  const onGas = c.pricedMpg ? gallon / c.pricedMpg : null;
-  const onPower = c.pricedKwh ? (c.pricedKwh / 100) * a.power : null;
-  if (c.powers[0] === "e" && onPower != null) return { cost: onPower, own: true };
+/** What a mile uses. Null for hydrogen, which we cannot price. */
+export interface Burn { gal: number; kwh: number; grade: number; own: boolean }
+export function burnOf(c: Car): Burn | null {
+  if (c.powers[0] === "f") return null;
+  const grade = EXTRA[c.fuel ?? "r"];
+  const gal = c.pricedMpg ? 1 / c.pricedMpg : null, kwh = c.pricedKwh ? c.pricedKwh / 100 : null;
+  if (c.powers[0] === "e" && kwh != null) return { gal: 0, kwh, grade, own: true };
   // Plug-in hybrids: half the miles on each.
-  if (c.powers[0] === "p" && onGas != null && onPower != null) return { cost: (onGas + onPower) / 2, own: true };
-  if ((c.powers[0] === "g" || c.powers[0] === "h") && onGas != null) return { cost: onGas, own: true };
+  if (c.powers[0] === "p" && gal != null && kwh != null) return { gal: gal / 2, kwh: kwh / 2, grade, own: true };
+  if ((c.powers[0] === "g" || c.powers[0] === "h") && gal != null) return { gal, kwh: 0, grade, own: true };
   const t = typicalFor(c);
-  return { cost: t.kwh ? (t.kwh / 100) * a.power : a.gas / t.mpg!, own: false };
+  return t.kwh ? { gal: 0, kwh: t.kwh / 100, grade: 0, own: false } : { gal: 1 / t.mpg!, kwh: 0, grade: 0, own: false };
 }
+function fuelPerMile(c: Car, a: Assumptions): { cost: number | null; own: boolean } {
+  const b = burnOf(c);
+  return b ? { cost: b.gal * (a.gas + b.grade) + b.kwh * a.power, own: b.own } : { cost: null, own: false };
+}
+
+export const isPricey = (c: Car) => withDelivery(c) > (c.cls === "truck" ? 80000 : 60000);
 
 export function costsOf(c: Car, a: Assumptions, worthGuess?: number): Costs {
   const paid = withDelivery(c), t = typicalFor(c), miles = a.miles * YEARS;
@@ -125,7 +132,7 @@ export function costsOf(c: Car, a: Assumptions, worthGuess?: number): Costs {
     interest: a.loan ? hundred(paid * INTEREST) : 0,
   };
   const total = Object.values(lines).reduce<number>((s, n) => s + (n ?? 0), 0);
-  return { lines, total, month: Math.round(total / (YEARS * 12) / 5) * 5, worth, ownFuel: fuel.own, pricey: paid > (c.cls === "truck" ? 80000 : 60000) };
+  return { lines, total, month: Math.round(total / (YEARS * 12) / 5) * 5, worth, ownFuel: fuel.own, pricey: isPricey(c) };
 }
 
 export const COST_NAME: Record<CostKey, string> = {

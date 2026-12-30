@@ -6,7 +6,10 @@ import { neverWhy, profileFrom, rank, ruledOut, versus, whyNo, whyYes } from "./
 import { ASKS, blank, changes, finderHash, finderProfile, fitting, readFinder, reasons, shortlist, type Found } from "./finder.ts";
 import { PLATES, plateFor } from "./plates.ts";
 import { compareHash, readCompare } from "./compare.ts";
-import { USUAL, costsOf } from "./costs.ts";
+import { USUAL, burnOf, costsOf } from "./costs.ts";
+import { ending } from "./ending.ts";
+import { EVENTS } from "./events.ts";
+import { deal, freshMine, lifeHash, live, readLife, type Life } from "./life.ts";
 import { MATTERS, headline, mattersFrom, shades, type Matter } from "./priorities.ts";
 import { applyTweaks, understand } from "./refine.ts";
 
@@ -183,4 +186,68 @@ test("quiz answers become priorities, and shading ignores near ties", () => {
   assert.deepEqual(shades([100, 200, null], true, (m) => m * 0.4), [1, -1, 0]);
   assert.ok(shades([30, 41, 126], true, (m) => m * 0.4)[1] < 0.3, "one expensive car does not hide the gap between the others");
   assert.ok(shades([100, 102], true, (m) => m * 0.4).every((n) => Math.abs(n) < 0.15));
+});
+
+const plain: Life = { cars: ["honda-civic", "toyota-rav4", "tesla-model-y"], mine: null, events: [], years: 5, miles: 15000, people: 2, gas: USUAL.gas, power: USUAL.power, loan: true, plug: true, matters: [] };
+
+test("an uneventful five years costs the same as the comparison page says", () => {
+  for (const c of CARS.filter((x) => burnOf(x))) {
+    const [r] = live({ ...plain, cars: [c.id] }).runs, page = costsOf(c, USUAL);
+    assert.deepEqual(r.cost.lines, page.lines, c.id);
+    assert.equal(r.cost.total, page.total);
+    assert.ok(Math.abs(r.path[60] - page.total) < 1, "the drive ends on the total in the table");
+    assert.ok(r.span[0] < r.cost.total && r.cost.total < r.span[1]);
+  }
+});
+
+test("every event changes the cost or how well some car copes, and always has something to say", () => {
+  for (const e of EVENTS) {
+    const levels = new Set<number>();
+    let moved = false;
+    for (const c of CARS.filter((x) => burnOf(x))) {
+      const base = live({ ...plain, cars: [c.id], people: 3 }).runs[0], r = live({ ...plain, cars: [c.id], people: 3, events: [{ id: e.id, year: 2 }] }).runs[0];
+      const j = r.judged[0];
+      levels.add(j.level);
+      if (Math.abs(r.cost.total - base.cost.total) >= 300) moved = true;
+      assert.ok(j.why && j.says && j.says.length <= 48, `${e.id} ${c.id}: ${j.says}`);
+      assert.ok(!/undefined|NaN|null/.test(j.why + j.says), `${e.id} ${c.id}: ${j.why}`);
+    }
+    assert.ok(moved || levels.size > 1, e.id);
+  }
+});
+
+test("the ending always reads properly and never picks a car that struggles more than another", () => {
+  let s = 5;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const ok = CARS.filter((x) => burnOf(x)), heads = new Set<string>();
+  for (let i = 0; i < 4000; i++) {
+    const cars = [...new Set(Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => ok[Math.floor(rnd() * ok.length)].id))];
+    const mine = rnd() < 0.5 ? freshMine((["small", "sedan", "csuv", "truck", "sport", "van"] as const)[Math.floor(rnd() * 6)], (["g", "h", "e"] as const)[Math.floor(rnd() * 3)], 2000 + Math.floor(rnd() * 26)) : null;
+    const years = 3 + Math.floor(rnd() * 6);
+    const life: Life = { ...plain, cars, mine, years, people: 1 + Math.floor(rnd() * 6), events: rnd() < 0.15 ? [] : deal(years, rnd), matters: MATTERS.filter(() => rnd() < 0.15).slice(0, 3) };
+    const told = live(life), end = ending(told)!;
+    assert.ok(!/undefined|NaN|null|\$-|\$0 | {2}/.test(end.head + end.say), `${end.head} | ${end.say}`);
+    const bad = (id: string) => { const r = told.runs.find((x) => x.id === id)!; return r.judged.filter((j) => j.level === 0).length + (r.crammed ? 1 : 0); };
+    if (end.winner && !end.head.startsWith("Keep your car until")) assert.equal(bad(end.winner), Math.min(...told.runs.map((r) => bad(r.id))));
+    heads.add(end.head.split(" ").slice(0, 3).join(" "));
+    const back = readLife(lifeHash(life))!;
+    assert.ok(back.whole);
+    assert.deepEqual(back.life, life);
+  }
+  assert.ok(heads.size > 8);
+});
+
+test("a paid-off car usually wins on money, and life can change that", () => {
+  const mine = freshMine("sedan", "g", 2017);
+  assert.equal(ending(live({ ...plain, mine }))!.winner, "mine");
+  const coupe = freshMine("sport", "g", 2015);
+  const e = ending(live({ ...plain, cars: ["toyota-rav4"], mine: coupe, events: [{ id: "baby", year: 3 }] }))!;
+  assert.match(e.head, /^Keep your car until the baby arrives, then get the RAV4$/);
+});
+
+test("life links refuse junk", () => {
+  assert.equal(readLife("#lifeboat"), null);
+  assert.deepEqual(readLife("#life"), { life: { cars: [] }, whole: false });
+  const o = readLife("#life?cars=nope,honda-civic,honda-civic,toyota-mirai&is=baby.2,baby.3,zap.1,dog.9&years=99&miles=x&people=-1&own=boat_g_1&gas=&for=cost,zzz")!.life;
+  assert.deepEqual(o, { cars: ["honda-civic"], mine: null, events: [{ id: "baby", year: 2 }], years: 5, miles: 15000, people: 2, gas: USUAL.gas, power: USUAL.power, loan: true, plug: true, matters: ["cost"] });
 });

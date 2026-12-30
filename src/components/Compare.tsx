@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { CARS, CLASS_ONE, POWER_NAME, byId, dealerUrl, money, nameOf, withDelivery, type Car } from "../lib/cars";
 import { MOST, compareHash } from "../lib/compare";
 import { COST_KEYS, COST_NAME, COST_SOURCES, USUAL, YEARS, costsOf, lossRate, type Assumptions, type CostKey } from "../lib/costs";
+import { lifeStart } from "../lib/life";
 import { traitsOf } from "../lib/match";
 import { MATTER, MATTERS, MOST_MATTERS, claims, headline, loadMatters, saveMatters, shades, type Matter } from "../lib/priorities";
 import { setPicks } from "../lib/picks";
@@ -20,12 +21,12 @@ const HINT: Record<CostKey, string> = {
 };
 /** "the cheapest to own" becomes "Cheapest to own", as a label. */
 const LABEL = (m: Matter) => MATTER[m].top.replace(/^the (.)/, (_, x: string) => x.toUpperCase());
-const Src = ({ s }: { s: { name: string; url: string } }) => <a href={s.url} target="_blank" rel="noreferrer">{s.name}</a>;
+export const Src = ({ s }: { s: { name: string; url: string } }) => <a href={s.url} target="_blank" rel="noreferrer">{s.name}</a>;
 
-function AddCar({ taken, onAdd }: { taken: string[]; onAdd: (id: string) => void }) {
+export function AddCar({ taken, onAdd, only = () => true }: { taken: string[]; onAdd: (id: string) => void; only?: (c: Car) => boolean }) {
   const [find, setFind] = useState("");
   const words = find.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = words.length ? CARS.filter((c) => !taken.includes(c.id) && words.every((w) => nameOf(c).toLowerCase().includes(w))).slice(0, 5) : [];
+  const hits = words.length ? CARS.filter((c) => !taken.includes(c.id) && only(c) && words.every((w) => nameOf(c).toLowerCase().includes(w))).slice(0, 5) : [];
   return (
     <div className="cmp-add">
       <label htmlFor="cmp-find">{taken.length ? "Add another car" : "Add a car"}</label>
@@ -38,7 +39,7 @@ function AddCar({ taken, onAdd }: { taken: string[]; onAdd: (id: string) => void
 }
 
 /** A price typed as text, so half-finished numbers do not jump around. */
-function NumberBox({ id, label, value, unit, min, max, onChange }: { id: string; label: string; value: number; unit: string; min: number; max: number; onChange: (n: number) => void }) {
+export function NumberBox({ id, label, value, unit, min, max, onChange }: { id: string; label: string; value: number; unit: string; min: number; max: number; onChange: (n: number) => void }) {
   const [text, setText] = useState(String(value));
   const bad = !(text.trim() !== "" && +text >= min && +text <= max);
   return (
@@ -51,7 +52,7 @@ function NumberBox({ id, label, value, unit, min, max, onChange }: { id: string;
   );
 }
 
-function Row({ name, hint, swatch, yours, className = "", hot, onHot, children }: { name: string; hint?: string; swatch?: CostKey; yours?: boolean; className?: string; hot?: boolean; onHot?: (on: boolean) => void; children: ReactNode }) {
+export function Row({ name, hint, swatch, yours, className = "", hot, onHot, children }: { name: string; hint?: string; swatch?: CostKey; yours?: boolean; className?: string; hot?: boolean; onHot?: (on: boolean) => void; children: ReactNode }) {
   return (
     <div role="row" className={`cmp-row ${className}${hot ? " hot" : ""}`} onPointerEnter={onHot && (() => onHot(true))} onPointerLeave={onHot && (() => onHot(false))}>
       <div role="rowheader">{swatch && <i className={"c-" + swatch} />}<span>{name}{yours && <em className="yours">Matters to you</em>}{hint && <small>{hint}</small>}</span></div>
@@ -60,17 +61,17 @@ function Row({ name, hint, swatch, yours, className = "", hot, onHot, children }
   );
 }
 /** Tint says better or worse, bold says best, and the number is always there, so color never carries it alone. */
-const tint = (n = 0) => (n > 0.6 ? "t-good2" : n > 0.15 ? "t-good" : n < -0.6 ? "t-bad2" : n < -0.15 ? "t-bad" : "");
-const Cell = ({ best, shade, note, children }: { best?: boolean; shade?: number; note?: ReactNode; children: ReactNode }) => (
+export const tint = (n = 0) => (n > 0.6 ? "t-good2" : n > 0.15 ? "t-good" : n < -0.6 ? "t-bad2" : n < -0.15 ? "t-bad" : "");
+export const Cell = ({ best, shade, note, children }: { best?: boolean; shade?: number; note?: ReactNode; children: ReactNode }) => (
   <div role="cell" className={`${tint(shade)}${best ? " best" : ""}`}>{children}{best && <span className="sr"> (best here)</span>}{note && <small>{note}</small>}</div>);
 /** Which entries are strictly ahead. Nobody wins when everyone ties, or when any figure is missing. */
-const winners = (v: (number | null)[], low = false) => {
+export const winners = (v: (number | null)[], low = false) => {
   if (v.length < 2 || v.some((n) => n == null)) return v.map(() => false);
   const top = low ? Math.min(...(v as number[])) : Math.max(...(v as number[]));
   return v.every((n) => n === top) ? v.map(() => false) : v.map((n) => n === top);
 };
 /** Money needs a 40% spread for the strongest shade, scores out of five need three points. */
-const cheap = (v: (number | null)[]) => shades(v, true, (min) => min * 0.4);
+export const cheap = (v: (number | null)[]) => shades(v, true, (min) => min * 0.4);
 const high = (v: (number | null)[]) => shades(v, false, () => 3);
 const Dots = ({ n }: { n: number }) => <span className="dots" role="img" aria-label={`${n} of 5`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= n ? "on" : ""} />)}</span>;
 
@@ -210,6 +211,8 @@ export function Compare({ start }: { start: Car[] }) {
           {ids.length < MOST ? <AddCar taken={ids} onAdd={(id) => change([...ids, id])} /> : <p>Four is the most you can compare. Remove one to add another.</p>}
           {cars.length > 1 && <div className="cmp-share"><h2>Deciding with somebody?</h2><p>Send them this exact lineup.</p>
             <button className="yellow" onClick={copy}>Copy the link</button><p role="status">{said}</p></div>}
+          {cars.length > 0 && <div className="cmp-share"><h2>Now live with {cars.length > 1 ? "them" : "it"}</h2><p>Add a baby, a snowy winter or a longer commute, and see which one still suits you in year five.</p>
+            <a className="yellow" href={lifeStart(ids)}>Play out five years</a></div>}
         </div>
 
         {cars.length > 0 && <div className="cmp-how">
