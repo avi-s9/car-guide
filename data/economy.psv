@@ -1,0 +1,259 @@
+# id|combined mpg|EV range|model year|priced-version mpg|priced-version kWh per 100 miles|fuel|source|note|rated version
+# mpg and range are the best version of each car, for show. The priced-version columns are for the version the price is for.
+# fuel: r regular, p premium, d diesel, blank for electric. A plug-in hybrid has its gas-only mpg and its kWh figure.
+# source: u = US EPA figures as listed by energystar.gov, c = Government of Canada fuel consumption ratings
+#   (open.canada.ca, 23 December 2026, Open Government Licence - Canada, converted to US units), m = EPA figure quoted by the maker or the press
+# note: awd = only the all-wheel-drive version is rated, but the price is for two-wheel drive. near = closest rated version.
+# No row: too heavy to be rated, runs on hydrogen, or no figure found.
+hyundai-venue|31||2026|31||r|c||Venue 1.6L4 AV1
+chevrolet-trax|29||2026|29||r|c||Trax 1.2L3 A6
+kia-k4|33||2027|33||r|c||K4 2.0L4 AV1
+hyundai-elantra|50||2026|34||r|c||Elantra 2.0L4 AV1
+nissan-kicks|32||2027|32||r|c||Kicks 2.0L4 AV
+nissan-sentra|33||2027|33||r|c||Sentra S 2.0L4 AV
+toyota-corolla|50||2027|35||r|c||Corolla (1-mode) 2.0L4 AV
+chevrolet-trailblazer|30||2026|30||r|c||Trailblazer 1.2L3 AV
+mitsubishi-outlander-sport|27||2027|27||r|c||RVR 2.0L4 AV6
+volkswagen-jetta|33||2027|33||r|c||Jetta 1.5L4 AS8
+subaru-impreza|29||2027|29||r|c||Impreza AWD 2.5L4 AV8
+buick-envista|30||2026|30||r|c||Envista 1.2L3 A6
+mazda-mazda3|30||2027|30||r|c||Mazda3 4-Door 2.5L4 AS6
+kia-seltos|30||2027|30||r|c||Seltos 2.0L4 AV1
+honda-civic|48||2027|35||r|c||Civic Sedan 2.0L4 AV
+hyundai-kona|31||2027|31||r|c||Kona 2.0L4 AV1
+mini-cooper|31||2027|31||p|c||Cooper C 3 Door 2.0L4 AM7
+toyota-corolla-cross|42||2027|31||r|c||Corolla Cross 2.0L4 AV10
+mazda-cx-30|27||2026|27||r|c||CX-30 4WD 2.5L4 AS6
+volkswagen-taos|30||2027|30||r|c||Taos 1.5L4 AS8
+honda-hr-v|28||2027|28||r|c||HR-V 2.0L4 AV
+buick-encore-gx|30||2026|30||r|c||Encore GX 1.3L3 AV
+subaru-crosstrek|37||2027|29||r|c||Crosstrek AWD 2.5L4 AV8
+chevrolet-bolt||262|2027||28||u||BOLT
+hyundai-sonata|47||2027|26||r|c|awd|Sonata AWD 2.5L4 AS8
+kia-k5|30||2027|30||r|m||LXS FWD 2.5 (Cars.com)
+nissan-altima|30||2027|30||r|m||SV FWD 2.5 (Cars.com)
+mitsubishi-eclipse-cross|25||2026|25||r|c||Eclipse Cross 4WD 1.5L4 AV8
+ford-maverick|38||2027|38||r|c||Maverick Hybrid 2.5L4 AV
+honda-accord|44||2026|31||r|c||Accord SE 1.5L4 AV
+toyota-prius|55|45|2027|55||r|cm||LE FWD (Toyota pressroom)
+kia-sportage|35|36|2027|28||r|cu||Sportage 2.5L4 AS8
+hyundai-tucson|35|33|2026|27||r|cu|awd|Tucson AWD 2.5L4 AS8
+nissan-rogue|38||2027|29||r|c|awd|Rogue AWD 1.5L3 AV8
+chevrolet-equinox|26||2027|26||r|c|awd|Equinox AWD 1.5L4 A8
+toyota-camry|47||2027|47||r|c||Camry 2.5L4 AV
+kia-ev3||321|2027||29||u||EV3 Standard Range FWD
+kia-niro|54||2026|54||r|c||Niro FE 1.6L4 AM6
+mazda-cx-50|38||2026|25||r|c||CX-50 4WD 2.5L4 AS6
+jeep-compass|24||2027|24||r|c||Compass 4X4 2.0L4 A8
+mazda-cx-5|26||2027|26||r|c||CX-5 4WD (SIL) 2.5L4 AS6
+nissan-leaf||303|2026||28||u||LEAF 75kWh (18 inch steel Wheels)
+mitsubishi-outlander|27||2026|27||r|c|awd|Outlander 4WD 1.5L4 AV8
+subaru-forester|36||2027|29||r|c||Forester AWD 2.5L4 AV8
+hyundai-santa-cruz|21||2026||||c|awd|
+mazda-mx-5-miata|29||2026|29||p|c||MX-5 (SIL) 2.0L4 M6
+gmc-terrain|26||2027|26||r|c||Terrain 1.5L4 A8
+volkswagen-tiguan|26||2027|26||r|c|awd|Tiguan 4MOTION 2.0L4 AS8
+honda-cr-v|37||2027|30||r|c||CR-V 1.5L4 AV
+ford-bronco-sport|27||2027|27||r|c||Bronco Sport 4WD 1.5L3 A8
+toyota-rav4|42|52|2027|42||r|c|awd|RAV4 AWD LE 2.5L4 AV
+nissan-frontier|18||2027|18||r|c|awd|Frontier 4WD 3.8L6 AS9
+subaru-wrx|22||2026|22||p|c||WRX AWD 2.4L4 M6
+toyota-tacoma|23||2026|21||r|c|awd|Tacoma 4WD (2-mode) 2.4L4 AS8
+kia-sorento|34|32|2026|25||r|cu|awd|Sorento AWD 2.5L4 AS8
+subaru-outback|28||2027|28||r|c||Outback AWD 2.5L4 AV8
+toyota-gr86|24||2026|22||p|c||GR86 2.4L4 M6
+acura-integra|32||2026|32||p|c||Integra A-SPEC 1.5L4 AV7
+ford-mustang|26||2026|26||r|c||Mustang 2.3L4 A10
+chevrolet-colorado|21||2027|21||r|c||Colorado 2.7L4 A8
+ford-ranger|21||2026|21||r|c|awd|Ranger 4WD 2.3L4 AS10
+chevrolet-blazer|24||2026|24||r|c|awd|Blazer AWD 2.0L4 A9
+volkswagen-golf-gti|27||2026|27||r|c||Golf GTI 2.0L4 AM7
+mini-countryman|27|216|2027|27||p|cu||Countryman S ALL4 2.0L4 AM7
+toyota-bz||314|2027||26||u||bZ (energy capacity 200 Ah)
+subaru-uncharted||308|2027||26||u||Uncharted
+acura-adx|28||2026|28||p|c|awd|ADX AWD 1.5L4 AV7
+jeep-cherokee|37||2027|37||r|c||Cherokee Hybrid 1.6L4 AV
+hyundai-ioniq-5||318|2027||29||u||Ioniq 5 Standard range
+hyundai-santa-fe|34||2027|22||r|c|awd|Santa Fe AWD 2.5L4 AS8
+chevrolet-equinox-ev||319|2027||31||u||Equinox EV FWD
+cadillac-ct4|26||2026|26||p|c||CT4 2.0L4 AS8
+subaru-brz|24||2027|22||p|c||BRZ 2.4L4 M6
+jeep-wrangler|21||2027|19||r|c||Wrangler JL 4X4 3.6L6 M6
+toyota-c-hr||287|2027||29||u||C-HR AWD 18inch
+lexus-ux|42||2026|42||r|c|awd|UX 300h AWD 2L4 AV6
+kia-carnival|33||2027|21||r|c||Carnival 3.5L6 AS8
+alfa-romeo-tonale|24||2026|24||r|c||Tonale AWD 2.0L4 A9
+kia-ev6||319|2026||29||u||EV6 Standard Range RWD
+ford-f-150|21||2027|20||r|c||F-150 3.0L6 AS10
+ford-mustang-mach-e||320|2026||32||u||Mustang Mach-E RWD
+volkswagen-atlas-cross-sport|22||2026|22||r|c|awd|Atlas Cross Sport 4MOTION 2.0L4 AS8
+subaru-solterra||288|2027||28||u||Solterra AWD
+chevrolet-silverado-1500|24||2027|17||r|c|near|Silverado 5.7L8 A10
+ford-explorer|23||2027|23||r|c|awd|Explorer AWD 2.3L4 A10
+kia-telluride|31||2027|20||r|c|awd|Telluride AWD 2.5L4 AS8
+gmc-sierra-1500|24||2027|17||r|c|near|Sierra 5.7L8 A10
+mazda-cx-90|25|27|2027|25||r|cu||CX-90 4WD 3.3L6 AS8
+jeep-grand-cherokee|22||2027|22||r|c|awd|Grand Cherokee 4X4 Classic 3.6L6 A8
+hyundai-palisade|29||2027|20||r|c|awd|Palisade AWD 3.5L6 AS8
+gmc-canyon|21||2027|21||r|c||Canyon 2.7L4 A8
+honda-prologue||308|2026||32||u||Prologue FWD
+nissan-pathfinder|22||2027|22||r|c|awd|Pathfinder 4WD 3.5L6 AS9
+subaru-trailseeker||281|2027||29||u||Trailseeker AWD
+audi-a3|28||2027|28||p|c||A3 TFSI quattro 2.0L4 AM7
+honda-ridgeline|20||2026|20||r|c||Ridgeline AWD 3.5L6 AS9
+subaru-ascent|21||2027|21||r|c||Ascent AWD 2.4L4 AV8
+ford-bronco|20||2026|19||r|c||Bronco 4WD 2.3L4 M7
+buick-envision|25||2026|25||r|c||Envision AWD 2.0L4 AS9
+toyota-sienna|36||2026|36||r|c||Sienna 2.5L4 AV
+chrysler-voyager|22||2026|22||r|c|near|Grand Caravan 3.6L6 A9
+chrysler-pacifica|22||2027|22||r|c||Pacifica (Stop-Start) 3.6L6 A9
+volkswagen-atlas|24||2027|24||r|c|awd|Atlas 4MOTION 2.0L4 AS8
+toyota-crown|41||2027|41||r|c||Crown AWD 2.5L4 AV
+chevrolet-traverse|21||2027|21||r|c|awd|Traverse AWD 2.5L4 A8
+honda-pilot|21||2026|21||r|c|awd|Pilot AWD 3.5L6 AS10
+toyota-grand-highlander|34||2027|24||r|c|awd|Grand Highlander AWD LE/XLE 2.4L4 AS8
+mazda-cx-70|25|32|2026|25||r|cu||CX-70 4WD 3.3L6 AS8
+toyota-tundra|20||2027|19||r|c|awd|Tundra 4WD (1-mode) 3.4L6 AS10
+honda-odyssey|22||2027|22||r|c||Odyssey 3.5L6 AS10
+mitsubishi-outlander-phev|27|47|2026|27|46|r|cu||Outlander PHEV AWD PHEV2.4 + Outlander PHEV
+toyota-4runner|24||2027|21||r|c|awd|4Runner 4WD (Part-Time 4WD) 2.4L4 AS8
+dodge-durango|20||2027|17||r|c||Durango AWD 5.7L8 A8
+genesis-g70|23||2027|23||p|c|awd|G70 AWD 2.5L4 AS8
+jeep-gladiator|19||2027|19||r|c||Gladiator 4X4 3.6L6 A8
+nissan-murano|24||2027|24||r|c|awd|Murano AWD 2.0L4 AS9
+lexus-nx|39|37|2026|39||p|c|awd|NX 350h AWD 2.5L4 AV6
+audi-q3|24||2027|24||r|c||Q3 TFSI quattro 2.0L4 AM7
+gmc-acadia|21||2027|21||r|c|awd|Acadia AWD 2.5L4 A8
+nissan-z|22||2027|20||p|c||Z 3.0L6 M6
+cadillac-xt5|24||2026|24||p|c||XT5 2.0L4 AS9
+toyota-crown-signia|38||2027|38||r|c||Crown Signia AWD 2.5L4 AV
+alfa-romeo-giulia|27||2026|27||p|c||Giulia 2.0L4 A8
+volkswagen-id-4||291|2026||30||u||ID.4
+acura-rdx|24||2026|24||p|c|awd|RDX SH-AWD 2.0L4 AS10
+honda-passport|22||2027|22||r|c||Passport AWD 3.5L6 AS10
+chevrolet-blazer-ev||312|2027||32||u||Blazer EV FWD
+lexus-rz||301|2026||27||u||RZ 350e FWD (18 inch wheels)
+lexus-is|22||2027|22||p|c|awd|IS 350 AWD 3.5L6 AS6
+genesis-gv60||306|2027||31||u||GV60 RWD
+toyota-highlander|35||2026|24||r|c||Highlander AWD 2.4L4 AS8
+buick-enclave|21||2027|21||r|c|awd|Enclave AWD 2.5L4 A8
+lincoln-corsair|32||2027|32||r|c||Corsair Hybrid AWD 2.0L4 AV
+lexus-es|44|307|2027||27||cu||ES 350e (19 inch Wheels)
+cadillac-ct5|26||2026|26||p|c||CT5 2.0L4 AS10
+genesis-gv70|22|250|2027|22||p|cu||GV70 AWD 2.5L4 AS8
+volkswagen-golf-r|25||2026|25||p|c||Golf R 2.0L4 AM7
+land-rover-discovery-sport|20||2026|20||p|c||Discovery Sport P250 2.0L4 AS9
+land-rover-range-rover-evoque|22||2026|22||p|c||Range Rover Evoque P250 2.0L4 AS9
+alfa-romeo-stelvio|24||2026|24||p|c||Stelvio AWD 2.0L4 A8
+cadillac-optiq||317|2027||32||u||OPTIQ RWD 11kW Charger
+dodge-charger|20|267|2027|20||r|cu||Charger R/T 3.0L6 A8
+audi-a5|26||2027|26||p|c||A5 TFSI quattro 2.0L4 AM7
+audi-q4-e-tron||288|2026||29||u||Q4 45 e-tron
+acura-mdx|21||2026|21||p|c|awd|MDX SH-AWD 3.5L6 AS10
+infiniti-qx60|24||2027|24||p|c|awd|QX60 AWD 2.0L4 AS9
+audi-q5|24||2027|24||p|c||Q5 TFSI quattro 2.0L4 AM7
+lexus-rx|36|38|2027|24||p|c|awd|RX 350 AWD 2.4L4 AS8
+infiniti-qx65|23||2027|23||p|c||QX65 AWD 2.0L4 AS9
+lincoln-nautilus|30||2026|24||r|c||Nautilus AWD 2.0L4 A8
+kia-ev9||305|2026||38||u||EV9 Standard Range RWD
+lexus-tx|27||2027|23||p|c|awd|TX 350 AWD 2.4L4 AS8
+toyota-land-cruiser|23||2027|23||p|c||Land Cruiser 2.4L4 AS8
+lincoln-aviator|20||2027|20||r|c|awd|Aviator AWD 3.0L6 AS10
+toyota-gr-supra|25||2026|25||p|c||GR Supra 3.0 3.0L6 AS8
+genesis-gv80|21||2027|21||p|c|awd|GV80 AWD 2.5L4 AS8
+hyundai-ioniq-9||335|2026||37||u||Ioniq 9 RWD
+cadillac-lyriq||326|2027||37||u||LYRIQ 11kW Charger
+genesis-g80|23||2027|23||p|c||G80 AWD 2.5L4 AS8
+ram-1500|22||2027|22||r|c||1500 eTorque 3.6L6 A8
+land-rover-defender|19||2027|19||p|c||Defender 110 P300/P400 3.0L6 AS8
+land-rover-range-rover-velar|24||2026|24||p|c||Range Rover Velar P250 2.0L4 AS8
+chevrolet-silverado-ev||493|2027||48||c|near|Silverado EV WT Extended Range EV
+chevrolet-tahoe|22||2027|17||r|c||Tahoe 5.3L8 A10
+lexus-tz||313|2027||32||c|near|TZ 450e Standard Range EV
+gmc-sierra-ev||396|2027||51||c|near|Sierra EV Elevation Extended Range EV
+nissan-armada|17||2027|17||p|c|awd|Armada 4WD 3.5L6 AS9
+ford-expedition|18||2027|18||r|c|awd|Expedition 4WD 3.5L6 AS10
+audi-q6-e-tron||325|2027||32||u||Q6 e-tron quattro (19 inch Tires)
+audi-a6|23||2027|23||p|c||A6 TFSI quattro 3.0L6 AM7
+land-rover-discovery|19||2027|19||p|c||Discovery P360 3.0L6 AS8
+jeep-grand-wagoneer|18||2027|18||r|c|awd|Grand Wagoneer 4X4 3.0L6 A8
+chevrolet-suburban|22||2027|17||r|c||Suburban 5.3L8 A10
+porsche-macan|21|332|2026|21||p|cu||Macan 2.0L4 AM7
+audi-a6-sportback-e-tron||395|2027||30||u||A6 e-tron
+jeep-recon||222|2026||47||u||Recon MOAB 4WD
+lexus-gx|17||2027|17||p|c||GX 550 3.4L6 AS10
+bmw-x1|28||2027|28||p|c||X1 xDrive28i 2.0L4 AM7
+bmw-x2|28||2027|28||p|c||X2 xDrive28i 2.0L4 AM7
+bmw-x3|29||2026|29||p|c||X3 30 xDrive 2.0L4 AS8
+bmw-x5|26||2027|26||p|c||X5 40 xDrive 3.0L6 AS8
+bmw-x6|23||2027|23||p|c||X6 xDrive40i 3.0L6 AS8
+bmw-x7|22||2027|22||p|c||X7 xDrive40i 3.0L6 AS8
+bmw-ix3||434|2027||33||u||iX3 50 xDrive (20 inch All-Season Tires)
+bmw-2-series-gran-coupe|30||2027|30||p|c|awd|228 xDrive Gran Coupe 2.0L4 AM7
+bmw-2-series-coupe|28||2026|28||p|c|awd|230i xDrive Coupe 2.0L4 AS8
+bmw-3-series|29||2026|29||p|c|awd|330i xDrive Sedan 2.0L4 AS8
+bmw-4-series|30||2027|30||p|c|awd|430i xDrive Coupe 2.0L4 AS8
+bmw-5-series|29||2027|29||p|c|awd|530i xDrive Sedan 2.0L4 AS8
+bmw-7-series|26||2027|26||p|c|awd|740 xDrive Sedan 3.0L6 AS8
+bmw-m2|19||2027|19||p|c||M2 Coupe 3.0L6 M6
+bmw-m3|19||2027|19||p|c||M3 Sedan 3.0L6 M6
+bmw-m5|14|29|2027|14|55|p|c||M5 Sedan PHEV4.4 + M5 Sedan PHEV4.4
+bmw-i3||468|2027||||m||i3 50 xDrive (BMW)
+bmw-i5||328|2027||29||u||i5 eDrive40 Sedan (19 inch Wheels)
+bmw-i7||373|2027||37||u||i7 xDrive50 Sedan (20 inch All-Season Tires)
+mercedes-benz-cla|33|374|2027||31||cu||CLA250 Plus with EQ Tech
+mercedes-benz-c-class|29||2026|29||p|c||C 300 Sedan 2.0L4 A9
+mercedes-benz-e-class|27|40|2026|27||p|cu|awd|E 350 4MATIC Sedan 2.0L4 A9
+mercedes-benz-e-class-wagon|25|38|2026|25||p|cu||E 450 4MATIC All-Terrain Wagon 3.0L6 A9
+mercedes-benz-s-class|23||2027|23||p|c|awd|S 500 4MATIC Sedan 3.0L6 A9
+mercedes-benz-cle|27||2027|27||p|c||CLE 300 4MATIC Coupe 2.0L4 A9
+mercedes-benz-sl-roadster|22||2026|22||p|c||AMG SL 43 4MATIC Roadster 2.0L4 A9
+mercedes-benz-amg-gt|22||2026|22||p|c||AMG GT 43 Coupe 2.0L4 A9
+mercedes-benz-glb-electric||328|2027||35||c||GLB 250+ Electric SUV (19" All-Season Tires) EV
+mercedes-benz-glc|26|54|2026|26||p|c|awd|GLC 300 4MATIC SUV 2.0L4 A9
+mercedes-benz-glc-electric||350|2027||33||u||GLC400 4matic electric
+mercedes-benz-gle|23|50|2027|23||p|c|awd|GLE 350 4MATIC SUV 2.0L4 A9
+mercedes-benz-gls|21||2027|21||p|c||GLS 450 4MATIC SUV 3.0L6 A9
+mercedes-benz-g-class|18|239|2026|18||p|cu||G 550 SUV 3.0L6 A9
+mercedes-benz-eqe-suv||302|2027||36||u||EQE 320 Plus (SUV)
+mercedes-benz-eqs-sedan||467|2027||28||c|near|EQS 450+ Sedan EV
+mercedes-benz-eqs-suv||317|2027||43||u|awd|EQS 400 4matic (SUV)
+lexus-ls|21||2026|21||p|c||LS 500 AWD 3.4L6 AS10
+lexus-lc|18||2026|18||p|c||LC 500 5.0L8 AS10
+lexus-lx|20||2027|18||p|c||LX 600 3.4L6 AS10
+toyota-sequoia|20||2027|20||r|c|awd|Sequoia 4WD 3.4L6 AS10
+audi-q7|18||2027|18||p|c||Q7 quattro 2.9L6 AS8
+gmc-yukon|22||2027|17||r|c|awd|Yukon 4WD 5.3L8 A10
+chevrolet-corvette|18||2027|18||p|c||Corvette 6.7L8 AS8
+audi-q8|19||2027|19||p|c||Q8 55 TFSI quattro 3.0L6 AS8
+genesis-gv80-coupe|19||2027|19||p|c|near|GV80 AWD 3.5L6 AS8
+cadillac-vistiq||305|2027||39||u||VISTIQ 11kW Charger
+land-rover-range-rover-sport|22||2027|22||p|c||Range Rover Sport P360/P400 3.0L6 AS8
+infiniti-qx80|17||2027|17||p|c|awd|QX80 4WD 3.5L6 AS9
+porsche-cayenne|19|339|2026|19||p|c||Cayenne 3.0L6 AS8
+lincoln-navigator|17||2027|17||r|c|awd|Navigator 4WD 3.5L6 AS10
+genesis-g90|20||2026|20||p|c||G90 3.5L6 AS8
+audi-a8|22||2027|22||p|c||A8 L 55 TFSI quattro 3.0L6 AS8
+cadillac-escalade|16||2027|16||p|c|awd|Escalade 4WD 6.2L8 A10
+porsche-taycan||315|2026||37||u||Taycan Performance Battery
+porsche-panamera|21||2026|21||p|c||Panamera 2.9L6 AM8
+land-rover-range-rover|21||2027|21||p|c||Range Rover P360/P400 3.0L6 AS8
+audi-e-tron-gt||300|2026||37||u||S e-tron GT (20 inch wheels)
+audi-rs-7|17||2026|17||p|c||RS 7 Sportback quattro performance 4.0L8 AS8
+porsche-911|21||2026|21||p|c||911 Carrera 3.0L6 AM8
+tesla-model-3||363|2026||24||u||Model 3 Standard RWD
+tesla-model-y||357|2026||24||u||Model Y Standard RWD (18in Wheels)
+tesla-cybertruck||335|2026||43||u||Cybertruck AWD
+rivian-r2||330|2027||32||u|near|R2 Performance AWD (21in)
+rivian-r1t||420|2026||43||u|near|R1T Performance Dual Large (20in)
+rivian-r1s||410|2026||43||u|near|R1S Performance Dual Large (20in)
+lucid-air||512|2027||23||u||Air Pure RWD with 19 inch wheels
+lucid-gravity||450|2027||30||u||Gravity Touring w/20F21R wheels
+volvo-ex30||261|2026||29||u||EX30 Single motor extended range
+volvo-xc40|26||2026|26||p|c|awd|XC40 B5 AWD 2.0L4 AS8
+volvo-ex60||330|2027||29||u||EX60 P6 electric
+volvo-xc60|26|35|2027|26||p|c||XC60 B5 AWD 2.0L4 AS8
+volvo-xc90|23|33|2027|23||p|c|near|XC90 B6 AWD 2.0L4 AS8
+volvo-ex90||310|2027||37||u||EX90
+maserati-grecale||268|2026||||u||
+fiat-500e||149|2026||29||u||500e

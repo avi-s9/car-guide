@@ -91,7 +91,7 @@ export interface Costs {
   month: number;
   /** What it should list for after five years. */
   worth: number;
-  /** Fuel comes from this car's EPA figure, not an average for its kind. */
+  /** Fuel comes from this car's official rating, not an average for its kind. */
   ownFuel: boolean;
   /** Priced well above the cars AAA averages, so insurance and repairs will likely run higher. */
   pricey: boolean;
