@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { CLASS_ONE, POWER_NAME, SOURCES, byId, dealerUrl, money, nameOf, type Car } from "../lib/cars";
 import { versus, whyNo, whyYes, type Ranked, type Result } from "../lib/match";
+import { MOST } from "../lib/compare";
+import { togglePick, usePicks } from "../lib/picks";
 import { track } from "../lib/site";
 import { CarShape, paintOf } from "./CarShape";
 
@@ -27,6 +29,8 @@ export function CarSheet({ car, result, ranked, mine, onClose }: { car: Car; res
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); track("car_open"); }, []);
   const other = mine && mine !== car.id ? byId.get(mine)! : null;
+  const picks = usePicks();
+  const picked = picks.includes(car.id);
   const yes = result ? whyYes(car, result.profile) : [];
   return (
     <dialog ref={ref} className="sheet" aria-labelledby="sheet-h" onClose={onClose}
@@ -49,6 +53,8 @@ export function CarSheet({ car, result, ranked, mine, onClose }: { car: Car; res
               <ul>{yes.map((x) => <li key={x}>{x}</li>)}{whyNo(car, result.profile).map((x) => <li key={x} className="con">{x}</li>)}</ul></div>)}
         {other && <div className="verdict"><h3>Next to the {nameOf(other)}</h3><ul>{versus(car, other).map((x) => <li key={x.text} className={x.good === false ? "con" : undefined}>{x.text}</li>)}</ul></div>}
         <Facts car={car} />
+        <button className="ghost" aria-pressed={picked} disabled={!picked && picks.length >= MOST} onClick={() => { if (!picked) track("compare_add"); togglePick(car.id); }}>
+          {picked ? "Added. Take it out" : picks.length >= MOST ? `Comparing ${MOST} already` : "Add to comparison"}</button>
         <a className="yellow" href={dealerUrl(car)} target="_blank" rel="noreferrer" onClick={() => track("dealer_click", { make: car.make })}>Find a {car.make} dealer near me</a>
       </div>
     </dialog>

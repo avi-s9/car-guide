@@ -6,6 +6,8 @@ A quiz called "Which car are you?" that opens onto every new car you can buy in 
 2. **Result.** A vanity license plate, your car, a wildcard, and the car you should never own. Made to be shared.
 3. **The lot.** About 260 new models seen from above. The ones that fit you have their headlights on, and the dark ones say why not. Three blind spots are good fits outside the best-seller list. Type "bad knees, under $35k" to change it.
 
+4. **Side by side.** Two to four cars at `#compare-<id>,<id>`, with what each costs over five years. People can change miles, gas and power prices, the loan, and what each car will be worth.
+
 ## Run it
 
 ```bash
@@ -28,6 +30,8 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 | `src/lib/quiz.ts` | Questions, and what each answer means |
 | `src/lib/match.ts` | Limits, scoring, wildcard, never-own and blind spots |
 | `src/lib/refine.ts` | Turns typed words into limits. Runs in the browser, no AI bill |
+| `src/lib/costs.ts` | Five-year ownership costs, their published averages and sources |
+| `src/lib/priorities.ts` | What matters to someone, the comparison headline it leads to, and the better-to-worse shading |
 | `src/lib/plates.ts` | The twelve personalities |
 | `scripts/draw-previews.mjs` | Redraws link-preview pictures after changing a plate |
 
@@ -42,7 +46,9 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 
 Most starting prices are from [CarWhere Research](https://www.carwhere.com/research/studies/cheapest-new-cars) (CC BY 4.0, prices to 13 November 2026). BMW, Mercedes-Benz, Volvo, Tesla, Rivian, Lucid, Maserati and FIAT come from the pages listed in `src/lib/cars.ts`.
 
-Crash ratings are NHTSA overall stars for the exact model year (`data/safety.psv`). `data/economy.psv` is where EPA mileage goes: `id|combined mpg|EV range|model year`.
+Crash ratings are NHTSA overall stars for the exact model year (`data/safety.psv`). `data/economy.psv` is where EPA mileage goes: `id|combined mpg|EV range|model year|priced-version mpg|priced-version kWh per 100 miles|fuel`. The second and third columns are the best version, for show. The last three are the version the price is for, and running costs use only those. Fuel is `r`, `p` or `d`. Cars without them fall back to an average for their kind, and the page says so.
+
+Ownership costs use averages from AAA (fuel, insurance, upkeep, taxes, interest), iSeeCars (lost value) and EIA (gas and electricity prices), all in `src/lib/costs.ts`. CarWhere also publishes depreciation by model, but only its studies marked CC BY may be reused, and that one is not.
 
 Left out on purpose: exotics, cargo vans, brands leaving the US, and models with no published US price.
 
