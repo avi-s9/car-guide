@@ -15,6 +15,10 @@ npm test         # matching, links and text understanding
 npm run build    # type check, site, and one preview page per plate
 ```
 
+## Put it live
+
+Import the repository in Vercel. `vercel.json` holds every setting and no environment variables are needed. Link previews use the project's live domain, so after adding a custom domain, redeploy once. On another host, set `SITE_URL` when building.
+
 ## How it fits together
 
 | Where | What |
