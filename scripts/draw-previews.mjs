@@ -1,0 +1,20 @@
+// Redraws public/og/*.png, the pictures group chats show for a shared plate.
+// Run `npm run dev -- --host 127.0.0.1`, then `node scripts/draw-previews.mjs`. Needs Playwright.
+import { createRequire } from "node:module";
+import { mkdirSync, writeFileSync } from "node:fs";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const out = new URL("../public/og/", import.meta.url);
+mkdirSync(out, { recursive: true });
+const b = await chromium.launch();
+const p = await b.newPage();
+await p.goto("http://127.0.0.1:8080/");
+const all = await p.evaluate(async () => {
+  const { drawCard } = await import("/src/lib/card.ts");
+  const { PLATES } = await import("/src/lib/plates.ts");
+  const o = [];
+  for (const x of PLATES) o.push([x.slug, (await drawCard(x)).toDataURL("image/png").split(",")[1]]);
+  return o;
+});
+for (const [slug, data] of all) writeFileSync(new URL(`${slug}.png`, out), Buffer.from(data, "base64"));
+await b.close();
+console.log(`${all.length} pictures`);

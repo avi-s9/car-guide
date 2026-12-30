@@ -1,0 +1,86 @@
+import raw from "../data/cars.json" with { type: "json" };
+
+export type CarClass = "small" | "sedan" | "sport" | "csuv" | "msuv" | "suv3" | "van" | "truck";
+export type Power = "g" | "h" | "p" | "e" | "f";
+
+export interface Car {
+  id: string;
+  make: string;
+  model: string;
+  year: number | null;
+  cls: CarClass;
+  powers: Power[];
+  price: number;
+  /** Delivery charge in dollars, "inc" when the price already has it, null when not published. */
+  delivery: number | "inc" | null;
+  src: string;
+  seats: number;
+  drive: "a" | "o" | "n";
+  sport: number;
+  lux: number;
+  rugged: number;
+  quirk: number;
+  line: string;
+  mpg: number | null;
+  range: number | null;
+  ecoYear: number | null;
+  stars: number | null;
+  starsYear: number | null;
+  popular: boolean;
+}
+
+export const CARS = raw as unknown as Car[];
+export const byId = new Map(CARS.map((c) => [c.id, c]));
+
+/** Smallest to largest, which is also how the lot is laid out. */
+export const CLASS_ORDER: CarClass[] = ["small", "sedan", "sport", "csuv", "msuv", "suv3", "van", "truck"];
+export const CLASS_NAME: Record<CarClass, string> = {
+  small: "Small cars",
+  sedan: "Sedans & wagons",
+  sport: "Coupes & sports cars",
+  csuv: "Small SUVs",
+  msuv: "Bigger SUVs, two rows",
+  suv3: "Three-row SUVs",
+  van: "Minivans",
+  truck: "Pickups",
+};
+export const CLASS_ONE: Record<CarClass, string> = {
+  small: "small car",
+  sedan: "sedan",
+  sport: "sports car",
+  csuv: "small SUV",
+  msuv: "two-row SUV",
+  suv3: "three-row SUV",
+  van: "minivan",
+  truck: "pickup",
+};
+export const POWER_NAME: Record<Power, string> = {
+  g: "gas",
+  h: "hybrid",
+  p: "plug-in hybrid",
+  e: "electric",
+  f: "hydrogen",
+};
+
+export const SOURCES: Record<string, { name: string; url: string; seen: string }> = {
+  c: { name: "CarWhere Research, from makers' price lists", url: "https://www.carwhere.com/research/studies/cheapest-new-cars", seen: "Nov 2026" },
+  b: { name: "BMW USA", url: "https://www.bmwusa.com/all-bmws.html", seen: "Dec 2026" },
+  m: { name: "Mercedes-Benz USA", url: "https://www.mbusa.com/en/all-vehicles", seen: "Dec 2026" },
+  k: { name: "Kelley Blue Book", url: "https://www.kbb.com/new-cars/", seen: "Oct 2026" },
+  v: { name: "Cars.com", url: "https://www.cars.com/research/volvo/", seen: "Dec 2026" },
+  e: { name: "Edmunds", url: "https://www.edmunds.com/car-news/2027-rivian-pricing.html", seen: "Dec 2026" },
+};
+
+export const nameOf = (c: Car) => `${c.make} ${c.model}`;
+export const money = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+/** Lowest price including delivery where we know it. */
+export const sticker = (c: Car) => c.price + (typeof c.delivery === "number" ? c.delivery : 0);
+/** Middle of the delivery charges makers do publish. Stands in where one has not, so no car looks cheaper by leaving it out. */
+export const TYPICAL_DELIVERY = 1600;
+export const withDelivery = (c: Car) => (c.delivery == null ? c.price + TYPICAL_DELIVERY : sticker(c));
+export const has = (c: Car, p: Power) => c.powers.includes(p);
+export const electricOnly = (c: Car) => c.powers.every((p) => p === "e");
+/** Offered with no plug and no hydrogen, so a regular gas station is all it needs. */
+export const pumpable = (c: Car) => has(c, "g") || has(c, "h");
+export const dealerUrl = (c: Car) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.make} dealer near me`)}`;

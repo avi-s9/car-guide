@@ -1,112 +1,49 @@
-# Car Guide
+# Blind Spot (Car Guide)
 
-A lightweight React app that helps users find cars that fit their budget, driving habits, and priorities in under a minute.
+A quiz called "Which car are you?" that opens onto every new car you can buy in the US. Nobody should buy a car without knowing what else was out there.
 
-## What this app does
+1. **Quiz.** Ten questions, about two minutes, no account.
+2. **Result.** A vanity license plate, your car, a wildcard, and the car you should never own. Made to be shared.
+3. **The lot.** About 260 new models seen from above. The ones that fit you have their headlights on, and the dark ones say why not. Three blind spots are good fits outside the best-seller list. Type "bad knees, under $35k" to change it.
 
-- Guides users through a 4-step quiz (budget, vehicle/fuel preferences, driving mix, and priority).
-- Filters a 2025 vehicle dataset by user constraints.
-- Ranks matching vehicles using weighted scoring for price, fuel economy, comfort, and sportiness.
-- Shows top recommendations with reasons and a match score.
-
-## Tech stack
-
-- Vite + React + TypeScript
-- Tailwind CSS + shadcn/ui components
-- React Router for multi-page flow
-- TanStack Query (provider wired in app)
-- Supabase client + import script support
-
-## Getting started
-
-### Prerequisites
-
-- Node.js 18+
-- npm
-
-### Install and run
+## Run it
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:8080
+npm test         # matching, links and text understanding
+npm run build    # type check, site, and one preview page per plate
 ```
 
-The app will start on Vite's default local URL (usually `http://localhost:5173`).
+## How it fits together
 
-## Available scripts
+| Where | What |
+| --- | --- |
+| `data/cars.psv` | One line per car. Edit this, then run `npm run data`. |
+| `data/best-sellers.psv` | What counts as "already on everyone's list" |
+| `src/lib/quiz.ts` | Questions, and what each answer means |
+| `src/lib/match.ts` | Limits, scoring, wildcard, never-own and blind spots |
+| `src/lib/refine.ts` | Turns typed words into limits. Runs in the browser, no AI bill |
+| `src/lib/plates.ts` | The twelve personalities |
+| `scripts/draw-previews.mjs` | Redraws link-preview pictures after changing a plate |
 
-```bash
-npm run dev         # Start development server
-npm run build       # Production build
-npm run build:dev   # Development-mode build
-npm run preview     # Preview built app
-npm run lint        # Run ESLint
-npm run import-cars # Run FuelEconomy import script
-```
+## Rules worth keeping
 
-## Project structure
+- Budget and seats always hold. If nothing fits, the page says what it bent on.
+- Every price names its source. Unknown facts say so instead of being guessed.
+- Sporty, plush, rugged and unusual scores, seats, drive and the one-liners are our own reading, and labelled that way.
+- Money never moves a car.
 
-```text
-src/
-  pages/            # Route pages (home, quiz, results)
-  components/       # UI and domain components
-  lib/quizEngine.ts # CSV parsing, filtering, ranking logic
-  integrations/     # Supabase client/types
-public/data/        # Static car dataset used by the quiz
-scripts/            # One-off data import scripts
-```
+## Data
 
-## Data and ranking notes
+Most starting prices are from [CarWhere Research](https://www.carwhere.com/research/studies/cheapest-new-cars) (CC BY 4.0, prices to 13 November 2026). BMW, Mercedes-Benz, Volvo, Tesla, Rivian, Lucid, Maserati and FIAT come from the pages listed in `src/lib/cars.ts`.
 
-- Quiz data is loaded from `public/data/cars_2025_enriched_complete.csv`.
-- Ranking is based on weighted scoring. Weights change depending on selected priority:
-  - Balanced
-  - Lowest price
-  - Best fuel economy
-  - Most comfortable
-  - Sportiest
+Crash ratings are NHTSA overall stars for the exact model year (`data/safety.psv`). `data/economy.psv` is where EPA mileage goes: `id|combined mpg|EV range|model year`.
 
-## Environment variables
+Left out on purpose: exotics, cargo vans, brands leaving the US, and models with no published US price.
 
-### Frontend (optional, if using Supabase from the app)
+## Measuring
 
-Set in a local `.env` file:
+`track()` in `src/lib/site.ts` reports quiz starts, finishes, shares, lot views and dealer clicks to Plausible if its script is on the page. It is off until one is added.
 
-```bash
-VITE_SUPABASE_URL="https://your-project.supabase.co"
-VITE_SUPABASE_PUBLISHABLE_KEY="your-publishable-anon-key"
-```
-
-### Import script (`scripts/import_fueleconomy_2025.ts`)
-
-Use one of the following setups:
-
-1. **Service role key flow**
-
-```bash
-export SUPABASE_URL="https://your-project.supabase.co"
-export SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
-npm run import-cars
-```
-
-2. **Edge Function flow (no direct service role key in local shell)**
-
-```bash
-npx supabase@latest functions deploy import-cars
-
-export SUPABASE_URL="https://your-project.supabase.co"
-export SUPABASE_ANON_KEY="your-anon-key"
-npm run import-cars
-```
-
-Make sure the `import-cars` Edge Function has `SUPABASE_SERVICE_ROLE_KEY` configured in Supabase project secrets.
-
-## Verifying imported data
-
-```sql
-select count(*) from cars where year = 2025;
-```
-
-## Notes
-
-- This repository appears to have been bootstrapped from Lovable, but the README is now tailored for local development and repository maintenance.
+The `supabase/` folder is from the first version. The site no longer uses it.
