@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { CLASS_NAME, CLASS_ORDER, byId, dealerUrl, money, nameOf, type Car } from "../lib/cars";
+import { CLASS_NAME, CLASS_ORDER, ECO_SOURCES, byId, dealerUrl, money, nameOf, type Car } from "../lib/cars";
 import { compareHash } from "../lib/compare";
 import { COST_KEYS, COST_NAME, COST_SOURCES, USUAL, burnOf, lossRate, type CostKey, type Kind } from "../lib/costs";
 import { ending } from "../lib/ending";
@@ -222,7 +222,7 @@ export function Life({ opened }: { opened: Opened }) {
           <ul>
             <li><strong>Lost value</strong> uses the <Src s={COST_SOURCES.resale} /> for how much each kind of car loses in five years, and the <Src s={LIFE_SOURCES.age} /> for how that spreads across the years and how older cars fade. Extra miles would lower it further, and we do not count that.</li>
             <li><strong>Insurance, upkeep, taxes and interest</strong> start from <Src s={COST_SOURCES.aaa} />. Past 75,000 miles we add the rise in repair costs found by <Src s={LIFE_SOURCES.repairs} />, and cars over five years old get cheaper insurance (<Src s={LIFE_SOURCES.oldInsurance} />). Sales tax lands on day one (<Src s={LIFE_SOURCES.tax} />). Trading in your old car can lower that in many states.</li>
-            <li><strong>Fuel</strong> uses EPA figures for the car where we have them and AAA averages for its kind where we do not. Gas is from <Src s={COST_SOURCES.gas} />, home electricity from <Src s={COST_SOURCES.power} />, and public fast charging is 54¢ (<Src s={LIFE_SOURCES.charging} />).</li>
+            <li><strong>Fuel</strong> uses the car's official rating where we have one (<Src s={ECO_SOURCES.u} />, or <Src s={ECO_SOURCES.c} />) and AAA averages for its kind where we do not. Gas is from <Src s={COST_SOURCES.gas} />, home electricity from <Src s={COST_SOURCES.power} />, and public fast charging is 54¢ (<Src s={LIFE_SOURCES.charging} />).</li>
             <li><strong>Snowy winters</strong> assume four cold months a year. Gas cars burn about 18% more in them (<Src s={LIFE_SOURCES.coldGas} />), hybrids 30% and electric cars 55% (<Src s={LIFE_SOURCES.coldAaa} />). Tires and storage are not included.</li>
             <li><strong>A teen driver</strong> adds 90% to insurance (<Src s={LIFE_SOURCES.teen} />). Your insurer may differ a lot.</li>
             <li><strong>The miles</strong> added by a new job, a move or a road trip are round numbers we picked. Change your yearly miles if yours are different. We count what an event does to the car, not what the event itself costs. Babies are not included.</li>

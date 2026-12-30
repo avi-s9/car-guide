@@ -142,7 +142,7 @@ export const EVENTS: LifeEvent[] = [
     change: () => ({ cold: true }),
     judge: ({ car, mine, extra }) => {
       const more = `Cold adds about ${about(extra)} a year in fuel`;
-      const range = ev(car) ? (car.range ? `, and range falls to about ${Math.round((car.range * 0.61) / 10) * 10} miles in deep cold` : ", and range falls by over a third in deep cold") : "";
+      const range = ev(car) ? (car.range ? `, and even the longest-range version drops to about ${Math.round((car.range * 0.61) / 10) * 10} miles in deep cold` : ", and range falls by over a third in deep cold") : "";
       if (car.drive === "a") return say(ev(car) ? 1 : 2, `All-wheel drive comes standard. ${more}${range}`, ev(car) ? "Grip, yes. Battery, less so." : pick(car, "Snow day? Not for you.", "This is my whole personality."));
       if (car.cls === "sport") return say(0, `Low, with two-wheel drive${mine ? "" : " as priced"}. ${more}${range}`, "I'll see you in April.");
       if (car.drive === "o") return say(1, `Order it with all-wheel drive, which costs extra. ${more}${range}`, pick(car, "You did tick the snow box, right?", "Ask me about all-wheel drive."));
@@ -157,7 +157,7 @@ export const EVENTS: LifeEvent[] = [
       if (no) return no;
       const bill = `About ${about(extra)} in fuel and wear`;
       if (scene.people >= 4 && traitsOf(car).space <= 2) return say(0, `${bill}, with ${scene.people} people and their bags in a small space`, pick(car, "He's touching me. They all are.", "Whose elbow is that?"));
-      if (ev(car)) return say(1, `${bill}. ${car.range ? `Expect a charging stop about every ${Math.round((car.range * 0.7) / 10) * 10} miles` : "Plan it around charging stops"}`, "Next charger: also a gift shop.");
+      if (ev(car)) return say(1, `${bill}. ${car.range ? `At best, a charging stop about every ${Math.round((car.range * 0.7) / 10) * 10} miles` : "Plan it around charging stops"}`, "Next charger: also a gift shop.");
       if (car.lux >= 3) return say(2, `${bill}, and comfortable enough to enjoy`, pick(car, "Wake me in Nevada.", "Snacks are in the good cupholder."));
       if (car.lux <= 1) return say(1, `${bill}. Basic inside, which you notice by hour six`, pick(car, "My seat is a suggestion.", "Are we there yet? Asking for me."));
       return say(2, bill, pick(car, "Playlist up. Windows down.", "I've got one good trip in me. This one."));
