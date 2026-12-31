@@ -14,6 +14,8 @@ import { LEVEL, Mark, Road, type Cue } from "./Road";
 
 const EXAMPLE = ["honda-civic", "tesla-model-y", "kia-carnival"];
 const FIRST_LIFE: Lived["events"] = [{ id: "winter", year: 1 }, { id: "baby", year: 2 }, { id: "job", year: 4 }];
+/** Five or more already fill most cars, so a baby on top would sink all of them before anyone has played. */
+const FULL_LIFE: Lived["events"] = [{ id: "winter", year: 1 }, { id: "trip", year: 2 }, { id: "job", year: 4 }];
 const POWERS: [Kind, string][] = [["g", "Gas"], ["h", "Hybrid"], ["e", "Electric"]];
 
 const KEY = "blindspot-mine";
@@ -59,7 +61,8 @@ export function Life({ opened }: { opened: Opened }) {
     const base: Lived = { cars: EXAMPLE, mine: null, events: FIRST_LIFE, years: 5, miles: USUAL.miles, people: 2, gas: USUAL.gas, power: USUAL.power, loan: true, plug: true, matters: [] };
     if (opened.whole) return { ...base, mine: null, ...opened.life };
     const cars = opened.life.cars?.length ? opened.life.cars : drivable(picks);
-    return { ...base, cars: cars.length ? cars : EXAMPLE, mine: loadMine(), matters: loadMatters().picked };
+    const people = opened.life.people ?? base.people;
+    return { ...base, people, events: people >= 5 ? FULL_LIFE : FIRST_LIFE, cars: cars.length ? cars : EXAMPLE, mine: loadMine(), matters: loadMatters().picked };
   });
   const [cue, setCue] = useState<Cue | null>(null);
   const [open, setOpen] = useState<Car | null>(null);

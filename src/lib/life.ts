@@ -245,7 +245,8 @@ function tripCost(c: Contender, s: Scene, l: Life, odo: number) {
 /* ---------- Links ---------- */
 
 const EVENT_YEARS = /^([a-z]+)\.(\d)$/;
-export const lifeStart = (ids: string[] = []) => "#life" + (ids.length ? `?cars=${ids.slice(0, MOST_NEW).join(",")}` : "");
+/** A few cars to begin with, and how many people ride along when a quiz already asked. */
+export const lifeStart = (ids: string[] = [], people?: number) => "#life" + (ids.length ? `?cars=${ids.slice(0, MOST_NEW).join(",")}${people ? `&people=${people}` : ""}` : "");
 export function lifeHash(l: Life): string {
   const parts = [`cars=${l.cars.join(",")}`, `is=${l.events.map((e) => `${e.id}.${e.year}`).join(",")}`, `years=${l.years}`, `miles=${l.miles}`, `people=${l.people}`];
   if (l.gas !== USUAL.gas) parts.push(`gas=${l.gas}`);
@@ -267,7 +268,7 @@ export function readLife(hash: string): Opened | null {
   if (!/^#life(\?|$)/.test(h)) return null;
   const q = new URLSearchParams(h.slice(6));
   const ids = [...new Set((q.get("cars") ?? "").split(","))].filter((id) => byId.has(id) && burnOf(byId.get(id)!)).slice(0, MOST_NEW);
-  if (!q.has("years")) return { life: { cars: ids }, whole: false };
+  if (!q.has("years")) return { life: { cars: ids, ...(q.has("people") ? { people: Math.round(within(q.get("people"), 1, 8, 2)) } : {}) }, whole: false };
   const seen = new Set<string>();
   const events = (q.get("is") ?? "").split(",").flatMap((x) => {
     const m = x.match(EVENT_YEARS);

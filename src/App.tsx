@@ -47,11 +47,17 @@ function Home({ find, play }: { find: () => void; play: () => void }) {
     <main>
       <section className="hero">
         <div className="gantry">
+          <div className="posted">
           <div className="sign big">
             <h1>Which car should you buy?</h1>
             <p>Tell us what you need. We check it against {CARS.length} new cars on sale in the US, not just the ones at your nearest dealer, and give you a shortlist worth test driving.</p>
             <button className="yellow" onClick={find}>Find the right car</button>
             <p className="fine">Eight plain questions. Skip any you like.</p>
+          </div>
+          <a className="lifesign" href="#life" onClick={() => track("life_open")}>
+            <span><b>Already have a few in mind?</b> See which one you would still like after five years, a baby and a blizzard.</span>
+            <strong>Try the life simulator</strong>
+          </a>
           </div>
           <FunSign onPlay={play} />
         </div>
@@ -61,13 +67,6 @@ function Home({ find, play }: { find: () => void; play: () => void }) {
           <div className="lane l3"><CarShape cls="truck" paint="#EDE8DA" lit /></div>
           <div className="lane l4"><CarShape cls="small" paint="#7CC6F2" lit /></div>
         </div>
-      </section>
-      <section className="lifeband">
-        <div>
-          <h2>Will you still like it in year three?</h2>
-          <p>Pick a few cars, add the one you own, then drive five years of real life: a baby, a snowy winter, a longer commute. See which one copes, and what it all costs.</p>
-        </div>
-        <a className="yellow" href="#life" onClick={() => track("life_open")}>Try the life simulator</a>
       </section>
       <section className="lotband home">
         <div className="lothead">

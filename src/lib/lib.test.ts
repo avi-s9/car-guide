@@ -9,7 +9,7 @@ import { compareHash, readCompare } from "./compare.ts";
 import { USUAL, burnOf, costsOf } from "./costs.ts";
 import { ending } from "./ending.ts";
 import { EVENTS } from "./events.ts";
-import { deal, freshMine, lifeHash, live, readLife, type Life } from "./life.ts";
+import { deal, freshMine, lifeHash, lifeStart, live, readLife, type Life } from "./life.ts";
 import { MATTERS, headline, mattersFrom, shades, type Matter } from "./priorities.ts";
 import { applyTweaks, understand } from "./refine.ts";
 
@@ -266,6 +266,7 @@ test("what someone cares about only counts when every car has a figure, and the 
 test("life links refuse junk", () => {
   assert.equal(readLife("#lifeboat"), null);
   assert.deepEqual(readLife("#life"), { life: { cars: [] }, whole: false });
+  assert.deepEqual(readLife(lifeStart(["honda-civic"], 4)), { life: { cars: ["honda-civic"], people: 4 }, whole: false });
   const o = readLife("#life?cars=nope,honda-civic,honda-civic,toyota-mirai&is=baby.2,baby.3,zap.1,dog.9&years=99&miles=x&people=-1&own=boat_g_1&gas=&for=cost,zzz")!.life;
   assert.deepEqual(o, { cars: ["honda-civic"], mine: null, events: [{ id: "baby", year: 2 }], years: 5, miles: 15000, people: 2, gas: USUAL.gas, power: USUAL.power, loan: true, plug: true, matters: ["cost"] });
 });

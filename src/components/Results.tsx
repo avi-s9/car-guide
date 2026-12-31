@@ -9,6 +9,7 @@ import { applyTweaks, understand, type Tweak } from "../lib/refine";
 import { resultHash, shareUrl, track } from "../lib/site";
 import { CarShape, paintOf } from "./CarShape";
 import { CarSheet } from "./CarSheet";
+import { LifeCall } from "./LifeCall";
 import { Lot } from "./Lot";
 import { PlateArt } from "./PlateArt";
 import { Relaxed } from "./Relaxed";
@@ -103,6 +104,7 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
           <a className="yellow" href={compareHash(lineup.map((c) => c.id))}>Compare them side by side</a>
         </div>}
       </section>
+      <LifeCall cars={lineup} people={base.need.seats === 5 ? 4 : Math.max(2, base.need.seats)} title={visiting ? `Would the ${best.car.model} survive their life?` : `Could you live with the ${best.car.model}?`} />
       <section className="lotband" ref={lot} id="lot">
         <div className="lothead">
           <h2>{now.fits.length} of {CARS.length} new cars still have their lights on</h2>
