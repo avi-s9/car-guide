@@ -4,6 +4,7 @@ import { MOST, compareHash } from "../lib/compare";
 import { changes, finderHash, reasons, shortlist, summary, type Found } from "../lib/finder";
 import { MOST_NEW, lifeStart } from "../lib/life";
 import type { Ranked } from "../lib/match";
+import { myTaste, tasteFrom } from "../lib/taste";
 import { listUrl, track } from "../lib/site";
 import { CarShape, paintOf } from "./CarShape";
 import { CarSheet } from "./CarSheet";
@@ -37,6 +38,7 @@ export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
 
   // The simulator holds three, so their own cars go in first and ours fill the rest.
   const living = [...own, ...picks.map((r) => r.car)].slice(0, MOST_NEW);
+  const mytaste = myTaste()?.taste.code;
   const people = Math.max(2, list.asked.need.seats);
 
   const copy = async () => {
@@ -71,6 +73,10 @@ export function Shortlist({ found, onEdit, onChange, onRestart }: Props) {
         <ul className="asked" aria-label="Your answers">{summary(found).map((s) => (
           <li key={s.step}><button onClick={() => onEdit(s.step)}><small>{s.label}</small> {s.value}<span className="sr">. Change this answer</span></button></li>))}</ul>
         <Relaxed r={list} />
+        <div className="tastebar">{list.asked.taste
+          ? <><p><b>{list.asked.taste.feature.title}</b> is breaking the ties: cars that look and feel like the ones wanted at the drive-in move up.</p><button onClick={() => onChange({ ...found, taste: undefined })}>Leave taste out</button></>
+          : mytaste ? <><p>Your drive-in taste, <b>{tasteFrom(mytaste)!.feature.title}</b>, is not counted here.</p><button onClick={() => { track("taste_used"); onChange({ ...found, taste: mytaste }); }}>Add my taste</button></>
+            : <><p>Nothing here knows what you like the look of yet. React to 24 cars and it will.</p><a href="#drive-in">Go to the drive-in</a></>}</div>
         {living.length > 1 && <p className="ahead">Rather see them in action? <a href={lifeStart(living.map((c) => c.id), people)} onClick={() => track("life_open")}>Drive five years with the {joined(living.map((c) => c.model))}</a></p>}
         {loosen.length > 0 && <div className="loosen">
           <h2>Change one answer to see more</h2>

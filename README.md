@@ -16,6 +16,8 @@ Helps people work out which car to buy, by checking what they need against nearl
 
 6. **Used-car detective.** Paste a listing's title at `#used` and get its case file at `#used-<car>-<year>`: how its owners' complaints compare with other years, what they are about, recalls, a message for the seller, and a sixteen-step phone inspection at `#check-<car>-<year>`. Photos and answers stay in the browser.
 
+7. **Drive-in (car taste).** Twenty-four cars from eight decades at `#drive-in`, one tap each. Ends in a movie poster of someone's taste at `#taste-<code>`, with the new cars closest to it. A friend who opens the link can take their turn, and `#duo-...` shows where the two tastes meet and which new cars both would like. A saved taste also breaks ties in the shortlist and reorders the blind spots after the fun quiz.
+
 ## Run it
 
 ```bash
@@ -34,6 +36,7 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 | Where | What |
 | --- | --- |
 | `data/cars.psv` | One line per car. Edit this, then run `npm run data`. |
+| `data/style.psv` | How boxy, loud and backward-looking each new car is. Every car needs a line |
 | `data/best-sellers.psv` | What counts as "already on everyone's list" |
 | `data/complaints.psv` | Owner complaints per car sold. Made by `scripts/import-complaints.mjs`, do not edit by hand |
 | `src/lib/finder.ts` | The straightforward questions, the shortlist and its reasons |
@@ -44,6 +47,9 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 | `src/lib/life.ts` | The simulator: month-by-month costs, the car someone owns, links and sources |
 | `src/lib/events.ts` | The twelve events, what each changes, and what each kind of car makes of it |
 | `src/lib/ending.ts` | Which car the simulator points to, and why |
+| `src/lib/deck.ts` | The drive-in cars: drawings, scores and lines |
+| `src/lib/taste.ts` | Turns reactions into a taste, new cars, a poster and a comparison |
+| `src/components/Screen.tsx` | The eight decade backdrops |
 | `src/lib/used.ts` | Used cars: verdicts, the better year, reading a listing, live recalls and complaints from NHTSA |
 | `src/lib/inspect.ts` | Questions for the seller, the inspection steps, their sources and the report |
 | `src/lib/photos.ts` | Keeps inspection photos in the browser |
@@ -60,6 +66,8 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 - Every price names its source. Unknown facts say so instead of being guessed.
 - Sporty, plush, rugged and unusual scores, seats, drive and the one-liners are our own reading, and labelled that way.
 - With no events, the simulator must cost the same as the comparison page. A test holds it to that.
+- Taste only breaks ties. It never rules a car out, and a shortlist only counts it when the link says so.
+- The drive-in deck is fixed, because links store reactions by position. To change the cars, start a new kind of link and keep the old one working.
 - Money never moves a car.
 
 ## Data
@@ -75,6 +83,8 @@ Used cars (2008 to 2025) use the same Lemon Index file, one rate per model year.
 Ownership costs use averages from AAA (fuel, insurance, upkeep, taxes, interest), iSeeCars (lost value) and EIA (gas and electricity prices), all in `src/lib/costs.ts`. CarWhere also publishes depreciation by model, but only its studies marked CC BY may be reused, and that one is not.
 
 Left out on purpose: exotics, cargo vans, brands leaving the US, and models with no published US price.
+
+Taste comes from a small ridge regression in `src/lib/taste.ts`, run in the browser: eight scores per car, each measured against the other cars in its group, fitted to the 24 reactions. Those scores are our own reading. The page says what the person did that shows each pull, and only when their own taps back it up.
 
 ## Measuring
 

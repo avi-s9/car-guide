@@ -1,4 +1,5 @@
 import { CARS, CLASS_NAME, POWER_NAME, byId, gripeWords, gripeYears, has, money, pumpable, withDelivery, type Car, type CarClass, type Power } from "./cars.ts";
+import { appeal, echo, tasteFrom } from "./taste.ts";
 import { TRAITS, openNeed, rank, ruledOut, traitsOf, zero, type Need, type Profile, type Ranked, type Result, type Trait } from "./match.ts";
 
 /** The straightforward quiz. Every question can be skipped, and every answer means what it says. */
@@ -110,19 +111,21 @@ export interface Found {
   picks: number[][];
   /** Cars they are already considering. */
   mine: string[];
+  /** What the drive-in found, as it travels in links. */
+  taste?: string;
 }
 export const blank = (): Found => ({ picks: ASKS.map(() => []), mine: [] });
 
 /** Links look like #f-2.1.03....1.02/toyota-rav4: one group of digits per question, then car ids. */
-export const finderHash = (f: Found) => "#f-" + f.picks.map((p) => p.join("")).join(".") + f.mine.map((m) => "/" + m).join("");
+export const finderHash = (f: Found) => "#f-" + f.picks.map((p) => p.join("")).join(".") + f.mine.map((m) => "/" + m).join("") + (f.taste ? "~" + f.taste : "");
 export function readFinder(hash: string): Found | null {
-  const m = hash.match(/^#f-([\d.]*)((?:\/[a-z0-9-]+)*)$/);
+  const m = hash.match(/^#f-([\d.]*)((?:\/[a-z0-9-]+)*)(?:~([0-9a-f]+))?$/);
   if (!m) return null;
   const groups = m[1].split(".");
   if (groups.length !== ASKS.length) return null;
   const picks = groups.map((g, i) => [...new Set([...g].map(Number))].filter((n) => n < ASKS[i].options.length).slice(0, ASKS[i].max).sort());
   const mine = [...new Set(m[2].split("/"))].filter((id) => byId.has(id)).slice(0, MAX_MINE);
-  return { picks, mine };
+  return m[3] && tasteFrom(m[3]) ? { picks, mine, taste: m[3] } : { picks, mine };
 }
 
 const chosen = (f: Found, id: Ask["id"]) => {
@@ -143,7 +146,7 @@ export function finderProfile(f: Found): Profile {
   }
   // Nothing said about taste: lean gently on price and room so the list is not arbitrary.
   if (TRAITS.every((t) => !weights[t])) { weights.thrift = 1; weights.space = 1; }
-  return { weights, need, safe, calm };
+  return { weights, need, safe, calm, taste: f.taste ? tasteFrom(f.taste) : null };
 }
 
 /** Cars that pass every limit so far. */
@@ -246,6 +249,8 @@ export function reasons(c: Car, p: Profile): { good: string[]; check: string[] }
   if (p.safe && c.stars === 5) good.push(`5 of 5 stars overall from NHTSA (${c.starsYear} model)`);
   const g = c.gripes;
   if (p.calm && g && g.index < 80) good.push(`Owner complaints: ${gripeWords(g).toLowerCase()} (${gripeYears(g)})`);
+  const pull = p.taste && appeal(c, p.taste), like = p.taste && pull! > 0.9 ? echo(c, p.taste) : null;
+  if (like) good.push(`Your taste: ${like.how.join(" and ")}, like the ${like.car.short}`);
   for (const k of cares) {
     if (k === "green") {
       const saver = wanted(c, n).filter((x) => x === "e" || x === "h" || x === "p");
@@ -272,6 +277,7 @@ export function reasons(c: Car, p: Profile): { good: string[]; check: string[] }
   if (p.safe && c.stars != null && c.stars < 5) check.push(`${c.stars} of 5 stars overall from NHTSA`);
   if (p.weights.haul >= 5) check.push("We do not have tow ratings, so check it can pull what you need");
   for (const k of cares) if (k !== "thrift" && t[k] <= 2 && !(k === "green" && versions.some((x) => x !== "g"))) check.push(POOR[k]);
+  if (pull && pull < -0.9) check.push("Not much like the cars you wanted at the drive-in");
   if (grumble && !p.calm) check.push(grumble);
   if (!pumpable(c) && has(c, "e")) check.push("Electric only, so plan where you will charge");
   if (c.delivery == null) check.push("Delivery charge not published, so the total is our estimate");

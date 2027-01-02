@@ -6,6 +6,7 @@ import "./index.css";
 import "./compare.css";
 import "./life.css";
 import "./used.css";
+import "./taste.css";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

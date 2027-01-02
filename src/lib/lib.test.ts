@@ -14,6 +14,8 @@ import { deal, freshMine, lifeHash, lifeStart, live, readLife, type Life } from 
 import { MATTERS, headline, mattersFrom, shades, type Matter } from "./priorities.ts";
 import { STEPS, plan, questions, report, type Found as Seen } from "./inspect.ts";
 import { betterYear, leadHash, readLead, readListing, tidyRecalls, verdict, type UsedFile } from "./used.ts";
+import { DECADES, DECK, decadeOf } from "./deck.ts";
+import { ALL_FEATURES, ENDS, FEATURES, appeal, duo, duoHash, echo, packTaste, placeOf, proof, readTaste, shared, showing, tasteFrom, tasteHash, tidyName, unpackTaste, versusHash } from "./taste.ts";
 import { applyTweaks, understand } from "./refine.ts";
 
 /** Every single-answer change around many starting points, without the full 200,000. */
@@ -362,4 +364,74 @@ test("the inspection puts this car's trouble in view and knows when to leave", (
   assert.match(report(steps, { ...all("ok"), stop: { found: "bad" as const } }).head, /^1 problem /);
   assert.match(report(steps, { ...all("ok"), flood: { found: "bad" as const } }).head, /Walk away/);
   assert.ok(questions(c, { id: c.id, year: 2017, miles: 90000, price: null }, 7).some((q) => /7 recalls/.test(q)));
+});
+
+const react = (want: string[], pass: string[]) => tasteFrom(packTaste(DECK.map((c) => (want.includes(c.id) ? 3 : pass.includes(c.id) ? 1 : 2))))!;
+const BOXY = react(["volvo-240", "fj40", "telluride", "gti"], ["cybertruck", "countach", "e-type", "model-s", "ds", "aztek"]);
+const CURVY = react(["e-type", "911", "miata", "ds", "model-s"], ["h2", "ram", "cybertruck", "telluride", "fj40", "aztek"]);
+const ANY = { budget: Infinity, seats: 1 };
+test("the deck is three cars from each decade, in an order links can rely on", () => {
+  for (const d of DECADES) assert.equal(DECK.filter((c) => decadeOf(c) === d).length, 3);
+  assert.equal(DECK.map((c) => c.id).join(" "), "ds bel-air beetle e-type continental mustang 911 trans-am fj40 gti volvo-240 countach miata ls400 ram aztek h2 prius soul model-s challenger telluride ioniq5 cybertruck");
+});
+test("a taste survives its link, and a broken one does not crash", () => {
+  const r = DECK.map((_, i) => i % 4);
+  assert.deepEqual(unpackTaste(packTaste(r)), r);
+  assert.equal(unpackTaste("000000000000"), null);
+  assert.equal(unpackTaste("zz"), null);
+  const sam = { taste: BOXY, name: "Zoë O'Neil-2" }, kim = { taste: CURVY, name: "" };
+  assert.deepEqual(readTaste(tasteHash(BOXY.code, sam.name)), { at: "taste", who: sam });
+  assert.deepEqual(readTaste(versusHash(sam)), { at: "drivein", rival: sam });
+  assert.deepEqual(readTaste(duoHash(sam, kim)), { at: "duo", a: sam, b: kim });
+  assert.deepEqual(readTaste(duoHash(kim, sam)), { at: "duo", a: kim, b: sam });
+  assert.deepEqual(readTaste("#drive-in"), { at: "drivein", rival: null });
+  for (const bad of ["#taste-", "#taste-123", "#duo-1~-2~", "#taste-000000000000~x"]) assert.equal(readTaste(bad), null);
+  assert.equal(readTaste(`#taste-${BOXY.code}~%E0%A4%A`)?.at, "taste");
+  assert.equal(tidyName("<b>Sam</b> https://x.y and more"), "bSamb httpsxy ".trim());
+});
+test("new cars follow the reactions", () => {
+  const mean = (t: typeof BOXY, k: "boxy" | "rugged") => showing(t, ANY).reduce((s, c) => s + c[k], 0) / 6;
+  assert.ok(mean(BOXY, "boxy") > 2.5 && mean(CURVY, "boxy") < 1.5);
+  for (const t of [BOXY, CURVY]) for (const c of showing(t, { budget: 45000, seats: 5 })) {
+    assert.ok(withDelivery(c) <= 45000 && c.seats >= 5);
+    const e = echo(c, t);
+    if (e) assert.ok(t.wanted.includes(e.car) && e.how.length);
+  }
+  for (const p of proof(BOXY)) assert.match(p.text, /^(wanted|passed on) [3-6] of the 6 /);
+});
+test("every poster can be reached, and each one's description matches the pull behind it", () => {
+  const seen = new Map<string, number>();
+  let n = 7;
+  const roll = () => ((n = (n * 48271) % 2147483647) / 2147483647 - 0.5) * 2;
+  const mid = (k: keyof typeof ENDS) => DECK.reduce((s, c) => s + c.is[k], 0) / DECK.length;
+  const keys = Object.keys(ENDS) as (keyof typeof ENDS)[], mids = keys.map(mid);
+  for (let i = 0; i < 1500; i++) {
+    const w = keys.map(() => roll() + roll());
+    const t = tasteFrom(packTaste(DECK.map((c) => { const s = keys.reduce((a, k, j) => a + w[j] * (c.is[k] - mids[j]), 0); return s > 1 ? 3 : s < -0.6 ? 1 : 2; })))!;
+    seen.set(t.feature.slug, (seen.get(t.feature.slug) ?? 0) + 1);
+    const [top] = Object.entries(t.feature.like).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    if (top) assert.ok(t.pull[top[0] as "boxy"] * top[1] > -0.05, `${t.feature.slug} against ${top[0]}`);
+  }
+  for (const f of FEATURES) assert.ok((seen.get(f.slug) ?? 0) >= 30, `${f.slug} ${seen.get(f.slug)}`);
+  assert.equal(tasteFrom(packTaste(DECK.map(() => 3)))!.feature.slug, "easy-crowd");
+  assert.equal(tasteFrom(packTaste(DECK.map(() => 1)))!.feature.slug, "tough-crowd");
+  assert.equal(new Set(ALL_FEATURES.map((f) => f.slug)).size, ALL_FEATURES.length);
+});
+test("two tastes: agreement counts add up, and shared picks suit both", () => {
+  const same = duo(BOXY, BOXY);
+  assert.equal(same.same, 24); assert.equal(same.fights.length, 0); assert.equal(same.title, "Buddy movie");
+  const d = duo(BOXY, CURVY);
+  for (const f of d.fights) assert.ok((f.fan ? CURVY : BOXY).wanted.includes(f.car) && (f.fan ? BOXY : CURVY).passed.includes(f.car));
+  for (const c of shared(BOXY, CURVY, ANY)) assert.ok(placeOf(c, BOXY) <= 130 && placeOf(c, CURVY) <= 130, c.id);
+});
+test("taste reorders a shortlist without breaking limits, and old links are untouched", () => {
+  const plain = readFinder("#f-4.2.....")!;
+  assert.equal(plain.taste, undefined);
+  const f = { ...plain, taste: CURVY.code };
+  assert.deepEqual(readFinder(finderHash(f)), f);
+  assert.equal(readFinder("#f-4.2.....~123")?.taste, undefined);
+  const a = shortlist(plain).picks, b = shortlist(f).picks;
+  const mean = (x: typeof a) => x.reduce((s, r) => s + appeal(r.car, CURVY), 0) / x.length;
+  assert.ok(mean(b) > mean(a));
+  for (const r of b) assert.deepEqual(ruledOut(r.car, finderProfile(f).need), []);
 });

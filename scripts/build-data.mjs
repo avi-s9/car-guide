@@ -14,6 +14,7 @@ const SOURCES = ["c", "b", "m", "k", "v", "e"];
 
 const economy = new Map(rows("data/economy.psv").map((r) => [r[0], r]));
 const complaints = new Map(rows("data/complaints.psv").map((r) => [r[0], r]));
+const styles = new Map(rows("data/style.psv").map((r) => [r[0], r[1]?.trim()]));
 const safety = new Map(rows("data/safety.psv").map((r) => [r[0], r]));
 // Best sellers, Jan to Sep 2026, by the name each maker reports. Used to decide what counts as "overlooked".
 const popular = new Set(rows("data/best-sellers.psv").map((r) => r[0]));
@@ -32,13 +33,16 @@ const cars = rows("data/cars.psv").map((r) => {
   if (!["a", "o", "n"].includes(drive)) bad.push(`${id}: drive ${drive}`);
   if (!/^[0-5]{4}$/.test(scores)) bad.push(`${id}: scores ${scores}`);
   const [sport, lux, rugged, quirk] = [...scores].map(Number);
+  const style = styles.get(id) ?? "";
+  if (!/^[0-4]{3}$/.test(style)) bad.push(`${id}: no looks in data/style.psv`);
+  const [boxy, loud, retro] = [...style].map(Number);
   const eco = economy.get(id);
   const safe = safety.get(id);
   const gripes = complaints.get(id);
   return {
     id, make, model, year: year ? +year : null, cls, powers, price: +price,
     delivery: delivery === "inc" ? "inc" : delivery ? +delivery : null,
-    src, seats: +seats, drive, sport, lux, rugged, quirk, line,
+    src, seats: +seats, drive, sport, lux, rugged, quirk, boxy, loud, retro, line,
     mpg: eco?.[1] ? +eco[1] : null, range: eco?.[2] ? +eco[2] : null, ecoYear: eco?.[3] ? +eco[3] : null,
     pricedMpg: eco?.[4] ? +eco[4] : null, pricedKwh: eco?.[5] ? +eco[5] : null, fuel: eco?.[6]?.trim() || null,
     ecoSrc: eco?.[7] || null, ecoNote: eco?.[8] || null,
@@ -61,7 +65,7 @@ for (const [id, r] of complaints) {
 }
 const ids = new Set(cars.map((c) => c.id));
 if (ids.size !== cars.length) bad.push("duplicate ids");
-for (const [name, set] of [["economy", economy.keys()], ["safety", safety.keys()], ["complaints", complaints.keys()], ["best-sellers", popular]])
+for (const [name, set] of [["economy", economy.keys()], ["safety", safety.keys()], ["style", styles.keys()], ["complaints", complaints.keys()], ["best-sellers", popular]])
   for (const id of set) if (!ids.has(id)) bad.push(`${name}: no such car ${id}`);
 if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
 

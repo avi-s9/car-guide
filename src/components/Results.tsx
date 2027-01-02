@@ -6,6 +6,7 @@ import { mattersFrom, saveMatters } from "../lib/priorities";
 import { plateFor } from "../lib/plates";
 import { encodeAnswers, type Answers } from "../lib/quiz";
 import { applyTweaks, understand, type Tweak } from "../lib/refine";
+import { myTaste } from "../lib/taste";
 import { resultHash, shareUrl, track } from "../lib/site";
 import { CarShape, paintOf } from "./CarShape";
 import { CarSheet } from "./CarSheet";
@@ -38,7 +39,11 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
   const [text, setText] = useState("");
   const [missed, setMissed] = useState("");
   const [open, setOpen] = useState<Car | null>(null);
-  const now = useMemo(() => (tweaks.length ? rank(applyTweaks(base, tweaks), mine) : first), [base, tweaks, mine, first]);
+  // Only the lot moves with taste. The quiz result itself stays what the link says.
+  const taste = useMemo(() => (visiting ? null : myTaste()?.taste ?? null), [visiting]);
+  const [tasted, setTasted] = useState(true);
+  const using = tasted ? taste : null;
+  const now = useMemo(() => (tweaks.length || using ? rank({ ...applyTweaks(base, tweaks), taste: using }, mine) : first), [base, tweaks, mine, first, using]);
   const ranked = useMemo(() => new Map(now.all.map((r) => [r.car.id, r])), [now]);
   const marks = useMemo(() => {
     const m = new Map<string, string>();
@@ -121,6 +126,9 @@ export function Results({ answers, mine, visiting, onRestart }: { answers: Answe
             <button key={t.key} onClick={() => setTweaks((o) => o.filter((x) => x.key !== t.key))} aria-label={`Remove ${t.label}`}>{t.label}
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>))}</div>}
           {tweaks.length > 0 && <Relaxed r={now} />}
+          {!visiting && <div className="tastebar">{taste
+            ? <><p>{using ? <>The blind spots below lean toward your drive-in taste, <b>{taste.feature.title}</b>.</> : <>Your drive-in taste, <b>{taste.feature.title}</b>, is not counted here.</>}</p><button onClick={() => { track("taste_used"); setTasted(!tasted); }}>{using ? "Leave taste out" : "Add my taste"}</button></>
+            : <><p>Want blind spots you would also love the look of? React to 24 cars from eight decades.</p><a href="#drive-in">Go to the drive-in</a></>}</div>}
         </div>
         {now.blindSpots.length > 0 && <div className="blind">
           <h2>{visiting ? "Their" : "Your"} blind spots</h2>
