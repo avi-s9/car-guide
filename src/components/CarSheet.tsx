@@ -5,6 +5,7 @@ import { MOST } from "../lib/compare";
 import { togglePick, usePicks } from "../lib/picks";
 import { track } from "../lib/site";
 import { CarShape, paintOf } from "./CarShape";
+import { UsedYears } from "./UsedYears";
 
 const DRIVE = { a: "All-wheel drive standard", o: "All-wheel drive on some versions", n: "Two-wheel drive only" };
 
@@ -56,6 +57,7 @@ export function CarSheet({ car, result, ranked, mine, onClose }: { car: Car; res
               <ul>{yes.map((x) => <li key={x}>{x}</li>)}{whyNo(car, result.profile).map((x) => <li key={x} className="con">{x}</li>)}</ul></div>)}
         {other && <div className="verdict"><h3>Next to the {nameOf(other)}</h3><ul>{versus(car, other).map((x) => <li key={x.text} className={x.good === false ? "con" : undefined}>{x.text}</li>)}</ul></div>}
         <Facts car={car} />
+        <UsedYears car={car} />
         <button className="ghost" aria-pressed={picked} disabled={!picked && picks.length >= MOST} onClick={() => { if (!picked) track("compare_add"); togglePick(car.id); }}>
           {picked ? "Added. Take it out" : picks.length >= MOST ? `Comparing ${MOST} already` : "Add to comparison"}</button>
         <a className="yellow" href={dealerUrl(car)} target="_blank" rel="noreferrer" onClick={() => track("dealer_click", { make: car.make })}>Find a {car.make} dealer near me</a>
