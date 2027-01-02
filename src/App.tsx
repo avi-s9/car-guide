@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CarShape } from "./components/CarShape";
 import { CarSheet } from "./components/CarSheet";
+import { DriveIn } from "./components/DriveIn";
 import { Finder } from "./components/Finder";
 import { FunSign } from "./components/FunSign";
 import { CaseFile } from "./components/CaseFile";
@@ -12,6 +13,8 @@ import { Lot } from "./components/Lot";
 import { Quiz } from "./components/Quiz";
 import { Results } from "./components/Results";
 import { Shortlist } from "./components/Shortlist";
+import { SideCar } from "./components/SideCar";
+import { DuoPage, TastePage } from "./components/TastePage";
 import { Used } from "./components/Used";
 import { CARS, byId, type Car } from "./lib/cars";
 import { blank, finderHash, finderProfile, readFinder, type Found } from "./lib/finder";
@@ -21,15 +24,19 @@ import { SITE, readHash, resultHash, track } from "./lib/site";
 
 import { readCompare } from "./lib/compare";
 import { readLife, type Opened } from "./lib/life";
+import { deckById } from "./lib/deck";
+import { duoHash, myTaste, readTaste, saveTaste, tasteHash, type Seat } from "./lib/taste";
 import { leadHash, readLead, type Lead } from "./lib/used";
 
-type View = { at: "home" } | { at: "compare"; cars: Car[] } | { at: "life"; opened: Opened } | { at: "used" } | { at: "case"; lead: Lead } | { at: "check"; lead: Lead } | { at: "find" } | { at: "list"; found: Found } | { at: "quiz" } | { at: "result"; answers: Answers; mine: string | null; visiting: boolean };
+type View = Seat | { at: "home" } | { at: "compare"; cars: Car[] } | { at: "life"; opened: Opened } | { at: "used" } | { at: "case"; lead: Lead } | { at: "check"; lead: Lead } | { at: "find" } | { at: "list"; found: Found } | { at: "quiz" } | { at: "result"; answers: Answers; mine: string | null; visiting: boolean };
 
 const fromHash = (visiting: boolean): View => {
   const cars = readCompare(location.hash);
   if (cars) return { at: "compare", cars };
   const opened = readLife(location.hash);
   if (opened) return { at: "life", opened };
+  const seat = readTaste(location.hash);
+  if (seat) return seat;
   const used = readLead(location.hash);
   if (used) return used.at === "wall" ? { at: "used" } : used;
   const h = readHash(location.hash);
@@ -69,6 +76,11 @@ function Home({ find, play }: { find: () => void; play: () => void }) {
               <span><b>Looking at a used one?</b> Get its bad years, its recalls, and what to check when you see it.</span>
               <strong>Open its case file</strong>
             </a>
+            <a className="lifesign showsign" href="#drive-in">
+              <SideCar car={deckById.get("volvo-240")!} />
+              <span><b>Know it when you see it?</b> Tap through 24 cars from eight decades, and get the new ones with your taste.</span>
+              <strong>Go to the drive-in</strong>
+            </a>
           </div>
           </div>
           <FunSign onPlay={play} />
@@ -99,8 +111,8 @@ export default function App() {
     addEventListener("hashchange", f);
     return () => removeEventListener("hashchange", f);
   }, []);
-  const [draft, setDraft] = useState<{ found: Found; step: number; editing: boolean }>(() => ({ found: blank(), step: 0, editing: false }));
-  const find = () => { track("finder_start"); setDraft({ found: blank(), step: 0, editing: false }); location.hash = "find"; };
+  const [draft, setDraft] = useState<{ found: Found; step: number; editing: boolean }>(() => ({ found: { ...blank(), taste: myTaste()?.taste.code }, step: 0, editing: false }));
+  const find = () => { track("finder_start"); setDraft({ found: { ...blank(), taste: myTaste()?.taste.code }, step: 0, editing: false }); location.hash = "find"; };
   const showList = (f: Found) => { location.hash = finderHash(f); };
   const start = () => { track("quiz_start"); location.hash = "quiz"; };
   const done = (answers: Answers, mine: string | null) => {
@@ -111,11 +123,12 @@ export default function App() {
   };
   return (
     <>
-      <header className={["find", "used", "case"].includes(view.at) ? "top dark" : "top"}><a href="#home">{SITE}</a>
-        {view.at !== "find" && view.at !== "quiz" && <nav>
+      <header className={["find", "used", "case", "drivein", "taste", "duo"].includes(view.at) ? "top dark" : "top"}><a href="#home">{SITE}</a>
+        {view.at !== "find" && view.at !== "quiz" && view.at !== "drivein" && <nav>
           {view.at !== "list" && <a href="#find" onClick={find}>Find a car</a>}
           {view.at !== "used" && <a href="#used" onClick={() => track("used_wall")}>Used cars</a>}
           {view.at !== "life" && <a className="wide" href="#life">Life simulator</a>}
+          {view.at !== "taste" && view.at !== "duo" && <a className="wide" href="#drive-in">Drive-in</a>}
           {view.at !== "result" && <a href="#quiz" onClick={() => track("quiz_start")}>Fun quiz</a>}
         </nav>}
       </header>
@@ -131,12 +144,24 @@ export default function App() {
       {view.at === "used" && <Used />}
       {view.at === "case" && <CaseFile key={leadHash(view.lead)} lead={view.lead} />}
       {view.at === "check" && <Inspect key={leadHash(view.lead)} lead={view.lead} />}
+      {view.at === "drivein" && <DriveIn key={location.hash} rival={view.rival} onQuit={() => { location.hash = "home"; }} onDone={(code) => {
+        const name = myTaste()?.name ?? "";
+        saveTaste(code, name);
+        track("show_finish");
+        const me = readTaste(tasteHash(code, name));
+        location.hash = view.rival && me?.at === "taste" ? duoHash(me.who, view.rival) : tasteHash(code);
+      }} />}
+      {view.at === "taste" && (() => {
+        const me = myTaste(), own = me?.taste.code === view.who.taste.code;
+        return <TastePage key={location.hash} who={own ? { ...view.who, name: me!.name } : view.who} own={own} onPlay={() => { location.hash = "drive-in"; }} onFind={find} />;
+      })()}
+      {view.at === "duo" && <DuoPage key={location.hash} a={view.a} b={view.b} />}
       {view.at === "life" && <Life key={location.hash} opened={view.opened} />}
       <footer>
         <p><strong>Where this comes from.</strong> Starting prices come from makers' price lists, mostly as collected by <a href="https://www.carwhere.com/research/studies/cheapest-new-cars" target="_blank" rel="noreferrer">CarWhere Research</a> (CC BY 4.0, prices to November 2026), and each car names its own source. Crash ratings are from NHTSA. Owner complaints are from <a href="https://lemonindex.com/" target="_blank" rel="noreferrer">The Lemon Index</a> (CC BY 4.0). Prices change, so check before you go.</p>
-        <p><strong>What is just us.</strong> The jokes, and how sporty, comfortable, rugged, roomy or unusual we think each car is. Nobody pays to be on the lot or to be lit up. Exotics, cargo vans, brands leaving the US and models with no published price are not here.</p>
+        <p><strong>What is just us.</strong> The jokes, the drawings, and how sporty, comfortable, rugged, roomy, unusual, boxy or loud we think each car is. Nobody pays to be on the lot or to be lit up. Exotics, cargo vans, brands leaving the US and models with no published price are not here.</p>
       </footer>
-      {(view.at === "home" || view.at === "result" || view.at === "list") && <CompareBar />}
+      {(view.at === "home" || view.at === "result" || view.at === "list" || view.at === "taste" || view.at === "duo") && <CompareBar />}
     </>
   );
 }

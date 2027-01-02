@@ -33,6 +33,10 @@ export interface Car {
   lux: number;
   rugged: number;
   quirk: number;
+  /** How it looks, 0 to 4. Boxy runs from all curves to all corners, retro from futuristic to borrowed from an older car. */
+  boxy: number;
+  loud: number;
+  retro: number;
   line: string;
   mpg: number | null;
   range: number | null;

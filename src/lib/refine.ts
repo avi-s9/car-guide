@@ -98,5 +98,5 @@ export function applyTweaks(p: Profile, tweaks: Tweak[]): Profile {
     if (t.notClass) notClasses.push(...t.notClass);
     if (t.notMake) notMakes.push(t.notMake);
   }
-  return { weights, need: { ...need, onlyClasses: only, notClasses, notMakes } };
+  return { ...p, weights, need: { ...need, onlyClasses: only, notClasses, notMakes } };
 }
