@@ -3,13 +3,16 @@ import { CarShape } from "./components/CarShape";
 import { CarSheet } from "./components/CarSheet";
 import { Finder } from "./components/Finder";
 import { FunSign } from "./components/FunSign";
+import { CaseFile } from "./components/CaseFile";
 import { Compare } from "./components/Compare";
 import { CompareBar } from "./components/CompareBar";
+import { Inspect } from "./components/Inspect";
 import { Life } from "./components/Life";
 import { Lot } from "./components/Lot";
 import { Quiz } from "./components/Quiz";
 import { Results } from "./components/Results";
 import { Shortlist } from "./components/Shortlist";
+import { Used } from "./components/Used";
 import { CARS, byId, type Car } from "./lib/cars";
 import { blank, finderHash, finderProfile, readFinder, type Found } from "./lib/finder";
 import { mattersFrom, saveMatters } from "./lib/priorities";
@@ -18,14 +21,17 @@ import { SITE, readHash, resultHash, track } from "./lib/site";
 
 import { readCompare } from "./lib/compare";
 import { readLife, type Opened } from "./lib/life";
+import { leadHash, readLead, type Lead } from "./lib/used";
 
-type View = { at: "home" } | { at: "compare"; cars: Car[] } | { at: "life"; opened: Opened } | { at: "find" } | { at: "list"; found: Found } | { at: "quiz" } | { at: "result"; answers: Answers; mine: string | null; visiting: boolean };
+type View = { at: "home" } | { at: "compare"; cars: Car[] } | { at: "life"; opened: Opened } | { at: "used" } | { at: "case"; lead: Lead } | { at: "check"; lead: Lead } | { at: "find" } | { at: "list"; found: Found } | { at: "quiz" } | { at: "result"; answers: Answers; mine: string | null; visiting: boolean };
 
 const fromHash = (visiting: boolean): View => {
   const cars = readCompare(location.hash);
   if (cars) return { at: "compare", cars };
   const opened = readLife(location.hash);
   if (opened) return { at: "life", opened };
+  const used = readLead(location.hash);
+  if (used) return used.at === "wall" ? { at: "used" } : used;
   const h = readHash(location.hash);
   const answers = h && decodeAnswers(h.answers);
   if (answers) return { at: "result", answers, mine: h!.mine && byId.has(h!.mine) ? h!.mine : null, visiting };
@@ -54,10 +60,16 @@ function Home({ find, play }: { find: () => void; play: () => void }) {
             <button className="yellow" onClick={find}>Find the right car</button>
             <p className="fine">Eight plain questions. Skip any you like.</p>
           </div>
-          <a className="lifesign" href="#life" onClick={() => track("life_open")}>
-            <span><b>Already have a few in mind?</b> See which one you would still like after five years, a baby and a blizzard.</span>
-            <strong>Try the life simulator</strong>
-          </a>
+          <div className="hung">
+            <a className="lifesign" href="#life" onClick={() => track("life_open")}>
+              <span><b>Down to a few new ones?</b> See which you would still like after five years, a baby and a blizzard.</span>
+              <strong>Try the life simulator</strong>
+            </a>
+            <a className="lifesign usedsign" href="#used" onClick={() => track("used_wall")}>
+              <span><b>Looking at a used one?</b> Get its bad years, its recalls, and what to check when you see it.</span>
+              <strong>Open its case file</strong>
+            </a>
+          </div>
           </div>
           <FunSign onPlay={play} />
         </div>
@@ -99,9 +111,10 @@ export default function App() {
   };
   return (
     <>
-      <header className={view.at === "find" ? "top dark" : "top"}><a href="#home">{SITE}</a>
+      <header className={["find", "used", "case"].includes(view.at) ? "top dark" : "top"}><a href="#home">{SITE}</a>
         {view.at !== "find" && view.at !== "quiz" && <nav>
           {view.at !== "list" && <a href="#find" onClick={find}>Find a car</a>}
+          {view.at !== "used" && <a href="#used" onClick={() => track("used_wall")}>Used cars</a>}
           {view.at !== "life" && <a className="wide" href="#life">Life simulator</a>}
           {view.at !== "result" && <a href="#quiz" onClick={() => track("quiz_start")}>Fun quiz</a>}
         </nav>}
@@ -115,6 +128,9 @@ export default function App() {
       {view.at === "quiz" && <Quiz onDone={done} onQuit={() => { location.hash = "home"; }} />}
       {view.at === "result" && <Results key={location.hash} {...view} onRestart={start} />}
       {view.at === "compare" && <Compare key={location.hash} start={view.cars} />}
+      {view.at === "used" && <Used />}
+      {view.at === "case" && <CaseFile key={leadHash(view.lead)} lead={view.lead} />}
+      {view.at === "check" && <Inspect key={leadHash(view.lead)} lead={view.lead} />}
       {view.at === "life" && <Life key={location.hash} opened={view.opened} />}
       <footer>
         <p><strong>Where this comes from.</strong> Starting prices come from makers' price lists, mostly as collected by <a href="https://www.carwhere.com/research/studies/cheapest-new-cars" target="_blank" rel="noreferrer">CarWhere Research</a> (CC BY 4.0, prices to November 2026), and each car names its own source. Crash ratings are from NHTSA. Owner complaints are from <a href="https://lemonindex.com/" target="_blank" rel="noreferrer">The Lemon Index</a> (CC BY 4.0). Prices change, so check before you go.</p>

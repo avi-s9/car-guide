@@ -14,6 +14,8 @@ Helps people work out which car to buy, by checking what they need against nearl
 
 5. **Life simulator.** Up to three new cars, plus the one someone owns, driven through three to eight years at `#life`. Twelve events (a baby, snowy winters, a longer commute) change what each car costs and how well it copes. It can say "keep the car you have". Everything in it travels in the link.
 
+6. **Used-car detective.** Paste a listing's title at `#used` and get its case file at `#used-<car>-<year>`: how its owners' complaints compare with other years, what they are about, recalls, a message for the seller, and a sixteen-step phone inspection at `#check-<car>-<year>`. Photos and answers stay in the browser.
+
 ## Run it
 
 ```bash
@@ -42,6 +44,11 @@ Import the repository in Vercel. `vercel.json` holds every setting and no enviro
 | `src/lib/life.ts` | The simulator: month-by-month costs, the car someone owns, links and sources |
 | `src/lib/events.ts` | The twelve events, what each changes, and what each kind of car makes of it |
 | `src/lib/ending.ts` | Which car the simulator points to, and why |
+| `src/lib/used.ts` | Used cars: verdicts, the better year, reading a listing, live recalls and complaints from NHTSA |
+| `src/lib/inspect.ts` | Questions for the seller, the inspection steps, their sources and the report |
+| `src/lib/photos.ts` | Keeps inspection photos in the browser |
+| `src/data/used.json` | Every used model and year. Made by `scripts/import-used.mjs`, do not edit by hand |
+| `scripts/used-models.mjs` | Which used cars are covered, and the names NHTSA files them under |
 | `src/lib/scenery.ts` | Draws the road and what is beside it |
 | `src/lib/priorities.ts` | What matters to someone, the comparison headline it leads to, and the better-to-worse shading |
 | `src/lib/plates.ts` | The twelve personalities |
@@ -62,6 +69,8 @@ Most starting prices are from [CarWhere Research](https://www.carwhere.com/resea
 Crash ratings are NHTSA overall stars for the exact model year (`data/safety.psv`). `data/economy.psv` holds official mileage and range, and its header explains the columns. Two columns are the best version, for show. The priced-version columns are what running costs use. FuelEconomy.gov has been down since mid-December 2026, so electric cars use the EPA figures on [ENERGY STAR](https://www.energystar.gov/products/ev_chargers/electric-vehicles-and-hybrids/results), and gas cars and hybrids use the [Government of Canada ratings](https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64) (Open Government Licence - Canada), converted from litres per 100 km because their "mpg" column is in imperial gallons. The last column names the exact rated version. Cars without them fall back to an average for their kind, and the page says so.
 
 Owner complaints are from [The Lemon Index](https://lemonindex.com/data/) (CC BY 4.0), which divides complaints filed with NHTSA by cars sold. `scripts/import-complaints.mjs` pools model years 2021 to 2025 into `data/complaints.psv`, and leaves out cars that sold too few to judge. `scripts/complaint-names.json` matches names, and blocks cars that only share a name with an older one, or whose counts another tally of the same NHTSA records ([DriveClue](https://github.com/driveclue-data/open-data)) puts more than 20% apart. Ford F-Series has no yearly score, so it uses model years 2010 to 2022. Complaints are a clue to reliability, not a measure of it: anyone can file, NHTSA does not confirm each one, and some owners file more than others. So the site calls them owner complaints, never a reliability score, and lets them nudge a ranking only when someone asks. Consumer Reports, iSeeCars and Dashboard Light do not allow free reuse of their ratings.
+
+Used cars (2008 to 2025) use the same Lemon Index file, one rate per model year. `scripts/import-used.mjs` also reads every complaint NHTSA holds for those cars, to work out what they are about, the phrases that keep coming up, and the mileage owners give. It counts the complaints filed within three years of each model year itself, and leaves the rate blank where that is more than 25% away from The Lemon Index's count, which usually means one of them missed a version such as the hybrid. Phrases are kept only if owners of at least 12 different models use them, so names of people and dealers stay out. Mileage ratings are from FuelEconomy.gov's download, which works again. Recalls and owners' statements are fetched live from `api.nhtsa.gov`. There is no free source for used prices by model, so the site does not judge the asking price, only compares it with a new one.
 
 Ownership costs use averages from AAA (fuel, insurance, upkeep, taxes, interest), iSeeCars (lost value) and EIA (gas and electricity prices), all in `src/lib/costs.ts`. CarWhere also publishes depreciation by model, but only its studies marked CC BY may be reused, and that one is not.
 

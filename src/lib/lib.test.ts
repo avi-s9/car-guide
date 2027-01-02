@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { CARS, byId, gripeWords, withDelivery } from "./cars.ts";
 import { QUESTIONS, decodeAnswers, encodeAnswers } from "./quiz.ts";
 import { neverWhy, profileFrom, rank, ruledOut, versus, whyNo, whyYes } from "./match.ts";
@@ -11,6 +12,8 @@ import { ending } from "./ending.ts";
 import { EVENTS } from "./events.ts";
 import { deal, freshMine, lifeHash, lifeStart, live, readLife, type Life } from "./life.ts";
 import { MATTERS, headline, mattersFrom, shades, type Matter } from "./priorities.ts";
+import { STEPS, plan, questions, report, type Found as Seen } from "./inspect.ts";
+import { betterYear, leadHash, readLead, readListing, tidyRecalls, verdict, type UsedFile } from "./used.ts";
 import { applyTweaks, understand } from "./refine.ts";
 
 /** Every single-answer change around many starting points, without the full 200,000. */
@@ -294,4 +297,69 @@ test("owner complaints lead the comparison only when picked and clearly apart", 
   assert.match(say(["toyota-camry", "toyota-corolla"]).head, /little between them/);
   assert.match(say(["toyota-camry", "honda-accord", "kia-k4"]).say, /no complaint record for the K4/);
   assert.deepEqual(mattersFrom(zeroed, false, true), ["owners"]);
+});
+
+const USED = (JSON.parse(readFileSync(new URL("../data/used.json", import.meta.url), "utf8")) as UsedFile).cars;
+const used = (id: string) => USED.find((c) => c.id === id)!;
+
+test("used-car data is complete enough to trust", () => {
+  assert.equal(new Set(USED.map((c) => c.id)).size, USED.length);
+  for (const c of USED) {
+    assert.ok(!c.now || byId.has(c.now), `${c.id} points at a new car`);
+    for (const y of c.years) {
+      assert.ok(y.f.length && y.n > 0 && y.y >= 2008 && y.y <= 2025, `${c.id} ${y.y}`);
+      assert.ok(y.i == null || (y.i > 0 && y.i < 3000), `${c.id} ${y.y} rate`);
+      assert.ok(!y.m || y.m[0] < y.m[1], `${c.id} ${y.y} mileage`);
+      assert.ok(!y.g || (y.g[0] >= 8 && y.g[1] <= 65), `${c.id} ${y.y} mpg ${y.g}`);
+      const v = verdict(c, y.y);
+      assert.ok(v.head && !/undefined|null|NaN/.test(v.head + v.more), `${c.id} ${y.y} verdict`);
+    }
+  }
+});
+test("a listing title is read the way a person would", () => {
+  const read = (t: string) => { const l = readListing(t, USED); return [l.car?.id ?? null, l.year, l.miles, l.price]; };
+  assert.deepEqual(read("2017 Honda CR-V EX-L, 62k miles, $18,500"), ["honda-cr-v", 2017, 62000, 18500]);
+  assert.deepEqual(read("2014 Jeep Grand Cherokee Limited 4x4 - $12900"), ["jeep-grand-cherokee", 2014, null, 12900]);
+  assert.deepEqual(read("chevy silverado 1500 '18 88,000 mi"), ["chevrolet-silverado-1500", 2018, 88000, null]);
+  assert.deepEqual(read("Ford F-150 2019"), ["ford-f-150", 2019, null, null]);
+  assert.deepEqual(read("2012 Ford F350 diesel 140k"), ["ford-f-250-f-350", 2012, 140000, null]);
+  assert.deepEqual(read("2016 BMW 328i xDrive $14.5k"), ["bmw-3-series", 2016, null, 14500]);
+  assert.deepEqual(read("2018 mazda 3 hatchback"), ["mazda3", 2018, null, null]);
+  assert.deepEqual(read("2013 Chrysler Town & Country"), ["chrysler-town-country", 2013, null, null]);
+  assert.deepEqual(read("2021 Toyota Corolla Cross"), ["toyota-corolla-cross", 2021, null, null]);
+  assert.deepEqual(read("nice couch"), [null, null, null, null]);
+  for (const c of USED) assert.equal(readListing(`2015 ${c.name}`, USED).car?.id, c.id, c.name);
+});
+test("the better year really is better, and near", () => {
+  assert.equal(betterYear(used("honda-cr-v"), 2017)?.y, 2016);
+  for (const c of USED) for (const y of c.years) {
+    const b = betterYear(c, y.y);
+    if (b) assert.ok(b.i! <= y.i! * 0.65 && Math.abs(b.y - y.y) <= 4 && b.i! < 110);
+  }
+});
+test("case file links survive a round trip, and broken ones do not crash", () => {
+  const lead = { id: "honda-cr-v", year: 2017, miles: 62000, price: null };
+  assert.deepEqual(readLead(leadHash(lead)), { at: "case", lead });
+  assert.deepEqual(readLead(leadHash(lead, "check")), { at: "check", lead });
+  assert.deepEqual(readLead("#used"), { at: "wall" });
+  assert.equal(readLead("#used-"), null);
+  assert.deepEqual(readLead("#used-honda-cr-v-2017?miles=banana&price=-4"), { at: "case", lead: { ...lead, miles: null } });
+});
+test("recalls are deduplicated, newest first, with do-not-drive ones on top", () => {
+  const r = (NHTSACampaignNumber: string, ReportReceivedDate: string, parkIt = false) => ({ NHTSACampaignNumber, ReportReceivedDate, parkIt, parkOutSide: false, Component: "STEERING:GEAR", Summary: "THE GEAR MAY BREAK. STOP.", Consequence: "", Remedy: "Dealers will replace it." });
+  const got = tidyRecalls([r("A", "01/02/2018"), r("B", "03/01/2020"), r("A", "01/02/2018"), r("C", "01/01/2010", true)]);
+  assert.deepEqual(got.map((x) => x.id), ["C", "B", "A"]);
+  assert.equal(got[2].when, "February 2018");
+  assert.equal(got[2].what, "The gear may break. Stop.");
+});
+test("the inspection puts this car's trouble in view and knows when to leave", () => {
+  const c = used("honda-cr-v"), steps = plan(c, 2017);
+  assert.equal(steps.length, STEPS.length);
+  assert.ok(steps.find((s) => s.id === "cold")?.why);
+  const all = (f: Seen) => Object.fromEntries(steps.map((s) => [s.id, { found: f }]));
+  assert.equal(report(steps, all("ok")).head, "You found nothing wrong");
+  assert.equal(report(steps, {}).head, "Too early to say");
+  assert.match(report(steps, { ...all("ok"), stop: { found: "bad" as const } }).head, /^1 problem /);
+  assert.match(report(steps, { ...all("ok"), flood: { found: "bad" as const } }).head, /Walk away/);
+  assert.ok(questions(c, { id: c.id, year: 2017, miles: 90000, price: null }, 7).some((q) => /7 recalls/.test(q)));
 });
